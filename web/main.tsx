@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import QrScanner from 'qr-scanner';
 import './style.css';
 
+const batteryIcon = new URL('./assets/battery-icon.jpg', import.meta.url).href;
+
 type Pair = { battery: string; bike: string };
 
 declare global {
@@ -92,6 +94,16 @@ function App() {
 
     try {
       await qr.start();
+      // Use optical camera zoom when the device exposes it. Unsupported cameras
+      // keep scanning at their default zoom.
+      const track = (videoElement.srcObject as MediaStream | null)?.getVideoTracks()[0];
+      if (track) {
+        try {
+          await track.applyConstraints({ advanced: [{ zoom: 3 } as MediaTrackConstraintSet] });
+        } catch {
+          // Zoom is optional and is not supported by every browser or camera.
+        }
+      }
     } catch {
       qr.destroy();
       if (scanner.current === qr) scanner.current = null;
@@ -138,35 +150,11 @@ function App() {
   return (
     <main>
       <header>
-        <span className="mark">⚡</span>
-        <div>
-          <h1>Замена батарей</h1>
-          <p>Сканируйте батарею и укажите байк</p>
-        </div>
+        <span className="mark"><img src={batteryIcon} alt="" /></span>
+        <h1>Замена батарей</h1>
       </header>
 
       <section className="card">
-        <label htmlFor="battery">Код батареи</label>
-        <div className="row">
-          <input
-            id="battery"
-            value={battery}
-            maxLength={128}
-            onChange={(event) => setBattery(event.target.value)}
-            placeholder="Отсканируйте или введите код"
-          />
-          <button
-            className="scan"
-            type="button"
-            onClick={() => scanning ? void stopScan() : void startScan()}
-          >
-            {scanning ? 'Стоп' : 'Сканировать'}
-          </button>
-        </div>
-        <div className={scanning ? 'reader visible' : 'reader'}>
-          <video ref={video} className="qr-video" muted playsInline />
-        </div>
-
         <form onSubmit={addPair}>
           <label htmlFor="bike">Номер байка</label>
           <div className="row">
@@ -175,8 +163,33 @@ function App() {
               value={bike}
               maxLength={128}
               onChange={(event) => setBike(event.target.value)}
-              placeholder="Например, 1042"
+              placeholder="Например, YX341T"
             />
+          </div>
+
+          <label htmlFor="battery">Номер батареи</label>
+          <div className="row">
+            <input
+              id="battery"
+              value={battery}
+              maxLength={128}
+              onChange={(event) => setBattery(event.target.value)}
+              placeholder="Отсканируйте или введите номер"
+            />
+          </div>
+
+          <div className={scanning ? 'reader visible' : 'reader'}>
+            <video ref={video} className="qr-video" muted playsInline />
+          </div>
+
+          <div className="actions">
+            <button
+              className="scan"
+              type="button"
+              onClick={() => scanning ? void stopScan() : void startScan()}
+            >
+              {scanning ? 'Стоп' : 'Сканировать'}
+            </button>
             <button className="add" disabled={!battery.trim() || !bike.trim() || pairs.length >= maxPairs}>
               Добавить
             </button>
@@ -195,8 +208,8 @@ function App() {
             <article key={`${index}-${pair.battery}`}>
               <div className="num">{index + 1}</div>
               <div className="pair-text">
-                <strong>Батарея {pair.battery}</strong>
-                <small>Байк {pair.bike}</small>
+                <strong>{pair.bike}</strong>
+                <small>{pair.battery}</small>
               </div>
               <button
                 className="remove"

@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/bot.ts",
+    "dev": "tsx watch src/start-bot.ts",
     "web:dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "start": "tsx src/bot.ts"
+    "start": "tsx src/start-bot.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

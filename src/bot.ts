@@ -4,7 +4,7 @@ import { Bot, Keyboard } from 'grammy';
 const token = process.env.BOT_TOKEN;
 if (!token) throw new Error('Set BOT_TOKEN in .env');
 
-const bot = new Bot(token);
+export const bot = new Bot(token);
 const maxPairs = 30;
 const maxMessageLength = 4096;
 
@@ -61,15 +61,25 @@ bot.on('message:web_app_data', async (ctx) => {
       return { battery: battery.trim(), bike: bike.trim() };
     });
 
-    const report = [
-      'Замена батарей завершена',
-      '',
-      ...validPairs.map((pair, index) => `${index + 1}. Батарея: ${pair.battery} — байк: ${pair.bike}`),
-    ].join('\n');
+    let report = 'Замена батарей завершена:\n\n';
+    const entities: { type: 'code'; offset: number; length: number }[] = [];
+    validPairs.forEach((pair, index) => {
+      if (index > 0) report += '\n';
+      report += `${index + 1}. `;
+
+      const bikeOffset = report.length;
+      report += pair.bike;
+      entities.push({ type: 'code', offset: bikeOffset, length: pair.bike.length });
+
+      report += ' – ';
+      const batteryOffset = report.length;
+      report += pair.battery;
+      entities.push({ type: 'code', offset: batteryOffset, length: pair.battery.length });
+    });
     if (report.length > maxMessageLength) throw new Error('Formatted summary is too large');
 
-    await ctx.reply(report);
-    await ctx.reply('Можно начать новую замену:', { reply_markup: miniAppKeyboard() });
+    await ctx.reply(report, { entities });
+    await ctx.reply('Можно начать новую замену!', { reply_markup: miniAppKeyboard() });
   } catch (error) {
     console.error('Could not process Mini App summary:', error);
     await ctx.reply('Не удалось принять список. Откройте приложение через /start и попробуйте снова.');
@@ -83,5 +93,3 @@ bot.command('cancel', async (ctx) => {
 });
 
 bot.catch((error) => console.error('Bot error:', error));
-bot.start();
-console.log('Battery replacement bot is running');
