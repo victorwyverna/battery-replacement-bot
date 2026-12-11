@@ -57,6 +57,7 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
 .input[type='number']::-webkit-inner-spin-button, .input[type='number']::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .input::placeholder { color: #a1a1aa; }
 .input:focus { border-color: #a1a1aa; box-shadow: 0 0 0 3px #18181b0a; outline: 0; }
+.input.input-invalid { border-color: var(--destructive); box-shadow: 0 0 0 1px var(--destructive); }
 .input:disabled { border-color: #d4d4d8; background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; opacity: .72; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 3px; }
 .actions .button { width: 100%; }

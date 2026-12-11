@@ -36,6 +36,7 @@ function App() {
   const [counts, setCounts] = useState(['', '', '', '']);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
+  const [bikeFormatError, setBikeFormatError] = useState(false);
   const video = useRef<HTMLVideoElement | null>(null);
   const reader = useRef<HTMLDivElement | null>(null);
   const scanner = useRef<QrScanner | null>(null);
@@ -139,6 +140,7 @@ function App() {
     const newBike = bike.trim();
     if (!newBattery) return;
     if (!bikeNumberPattern.test(newBike)) {
+      setBikeFormatError(true);
       setError('Формат номера байка: YX341T (две заглавные латинские буквы, три цифры, заглавная буква).');
       return;
     }
@@ -150,6 +152,7 @@ function App() {
     setPairs((current) => [...current, { battery: newBattery, bike: newBike }]);
     setBattery('');
     setBike('');
+    setBikeFormatError(false);
     setError('');
   }
 
@@ -204,7 +207,16 @@ function App() {
               id="bike"
               value={bike}
               maxLength={6}
-              onChange={(event) => setBike(event.target.value)}
+              className={bikeFormatError ? 'input-invalid' : ''}
+              aria-invalid={bikeFormatError}
+              onChange={(event) => {
+                const value = event.target.value;
+                setBike(value);
+                if (bikeFormatError && bikeNumberPattern.test(value)) {
+                  setBikeFormatError(false);
+                  setError('');
+                }
+              }}
               placeholder="Например, YX341T"
               />
             </div>
