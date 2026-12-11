@@ -165,8 +165,7 @@ function App() {
       <Card className="entry-card">
         <CardHeader>
           <CardTitle>Добавить замену</CardTitle>
-          <p className="form-footnote">Можно добавить до {maxPairs} замен за одну сессию</p>
-          <CardDescription>Укажите байк и батарею, которую установили.</CardDescription>
+          <CardDescription>Укажите байк и батарею, которую выдали.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="entry-form" onSubmit={addPair}>
@@ -223,19 +222,25 @@ function App() {
           <div className="pairs">
             {pairs.map((pair, index) => (
               <Card className="pair-card" key={`${index}-${pair.battery}`}>
-                <div className="num">{String(index + 1).padStart(2, '0')}</div>
                 <div className="pair-text">
                   <strong className="pair-bike">{pair.bike}</strong>
-                  <span className="pair-battery">Батарея · {pair.battery}</span>
+                  <span className="pair-battery">{pair.battery}</span>
                 </div>
                 <Button
                   className="remove-button"
                   variant="ghost"
+                  size="icon"
                   type="button"
                   aria-label={`Удалить пару ${index + 1}`}
+                  title="Удалить"
                   onClick={() => setPairs((current) => current.filter((_, pairIndex) => pairIndex !== index))}
                 >
-                  Удалить
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="m19 6-1 14H6L5 6" />
+                    <path d="M10 11v5M14 11v5" />
+                  </svg>
                 </Button>
               </Card>
             ))}
