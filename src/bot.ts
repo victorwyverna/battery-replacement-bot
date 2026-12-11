@@ -5,6 +5,11 @@ const token = process.env.BOT_TOKEN;
 if (!token) throw new Error('Set BOT_TOKEN in .env');
 
 export const bot = new Bot(token);
+
+await bot.api.setMyCommands([
+  { command: 'start', description: 'Открыть меню и начать работу' },
+]);
+
 const maxPairs = 30;
 const maxMessageLength = 4096;
 
@@ -109,12 +114,6 @@ bot.on('message:web_app_data', async (ctx) => {
     console.error('Could not process Mini App summary:', error);
     await ctx.reply('Не удалось принять список. Откройте приложение через /start и попробуйте снова.');
   }
-});
-
-bot.command('cancel', async (ctx) => {
-  await ctx.reply('Список замен хранится только в открытом приложении. Нажмите /start, чтобы начать заново.', {
-    reply_markup: { remove_keyboard: true },
-  });
 });
 
 bot.catch((error) => console.error('Bot error:', error));
