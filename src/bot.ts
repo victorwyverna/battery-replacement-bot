@@ -61,7 +61,7 @@ bot.on('message:web_app_data', async (ctx) => {
         ...fields.map(([label], index) => `${label} – ${values[index]}`),
       ].join('\n');
       await ctx.reply(report);
-      await ctx.reply('Можно начать новый подсчет или замену!', { reply_markup: miniAppKeyboard() });
+      await ctx.reply('Передайте информацию о подсчете диспетчеру.', { reply_markup: miniAppKeyboard() });
       return;
     }
 
@@ -109,7 +109,7 @@ bot.on('message:web_app_data', async (ctx) => {
     if (report.length > maxMessageLength) throw new Error('Formatted summary is too large');
 
     await ctx.reply(report, { entities });
-    await ctx.reply('Можно начать новую замену!', { reply_markup: miniAppKeyboard() });
+    await ctx.reply('Передайте информацию о замене диспетчеру.', { reply_markup: miniAppKeyboard() });
   } catch (error) {
     console.error('Could not process Mini App summary:', error);
     await ctx.reply('Не удалось принять список. Откройте приложение через /start и попробуйте снова.');
