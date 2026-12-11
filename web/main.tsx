@@ -4,6 +4,10 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import QrScanner from 'qr-scanner';
 import './style.css';
+import { Badge } from './components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
+import { Button } from './components/ui/button';
+import { Input } from './components/ui/input';
 
 const batteryIcon = new URL('./assets/battery-icon.jpg', import.meta.url).href;
 
@@ -151,86 +155,110 @@ function App() {
 
   return (
     <main>
-      <header>
-        <span className="mark"><img src={batteryIcon} alt="" /></span>
-        <h1>Замена батарей</h1>
+      <header className="topbar">
+        <div className="brand">
+          <span className="mark"><img src={batteryIcon} alt="" /></span>
+          <div>
+            <p className="eyebrow">Складской процесс</p>
+            <h1>Замена батарей</h1>
+          </div>
+        </div>
+        <Badge className="session-badge">Новая сессия</Badge>
       </header>
 
-      <section className="card">
-        <form onSubmit={addPair}>
-          <label htmlFor="bike">Номер байка</label>
-          <div className="row">
-            <input
+      <Card className="entry-card">
+        <CardHeader>
+          <CardTitle>Добавить замену</CardTitle>
+          <CardDescription>Укажите байк и батарею, которую установили.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="entry-form" onSubmit={addPair}>
+            <div className="field">
+              <label htmlFor="bike">Номер байка</label>
+              <Input
               id="bike"
               value={bike}
               maxLength={128}
               onChange={(event) => setBike(event.target.value)}
               placeholder="Например, YX341T"
-            />
-          </div>
+              />
+            </div>
 
-          <label htmlFor="battery">Номер батареи</label>
-          <div className="row">
-            <input
+            <div className="field">
+              <label htmlFor="battery">Номер батареи</label>
+              <Input
               id="battery"
               value={battery}
               maxLength={128}
               onChange={(event) => setBattery(event.target.value)}
               placeholder="Отсканируйте или введите номер"
-            />
-          </div>
+              />
+            </div>
 
-          <div className={scanning ? 'reader visible' : 'reader'}>
-            <video ref={video} className="qr-video" muted playsInline />
-          </div>
+            <div className={scanning ? 'reader visible' : 'reader'}>
+              <video ref={video} className="qr-video" muted playsInline />
+            </div>
 
-          <div className="actions">
-            <button
-              className="scan"
-              type="button"
-              onClick={() => scanning ? void stopScan() : void startScan()}
-            >
-              {scanning ? 'Стоп' : 'Сканировать'}
-            </button>
-            <button className="add" disabled={!battery.trim() || !bike.trim() || pairs.length >= maxPairs}>
-              Добавить
-            </button>
+            <div className="actions">
+              <Button variant="secondary" type="button" onClick={() => scanning ? void stopScan() : void startScan()}>
+                <span aria-hidden="true">{scanning ? '■' : '▦'}</span>
+                {scanning ? 'Остановить' : 'Сканировать'}
+              </Button>
+              <Button type="submit" disabled={!battery.trim() || !bike.trim() || pairs.length >= maxPairs}>
+                Добавить пару <span aria-hidden="true">＋</span>
+              </Button>
+            </div>
+          </form>
+          {error && <p className="error" role="alert">{error}</p>}
+          <p className="form-footnote">Можно добавить до {maxPairs} замен за одну сессию</p>
+        </CardContent>
+      </Card>
+
+      <section className="list-section">
+        <div className="list-head">
+          <div className="list-title">
+            <div>
+              <h2>Список замен</h2>
+              <p className="list-subtitle">Проверьте добавленные пары перед отправкой</p>
+            </div>
+            <Badge className="badge-accent">{pairs.length} / {maxPairs}</Badge>
           </div>
-        </form>
-        {error && <p className="error" role="alert">{error}</p>}
+        </div>
+        {pairs.length ? (
+          <div className="pairs">
+            {pairs.map((pair, index) => (
+              <Card className="pair-card" key={`${index}-${pair.battery}`}>
+                <div className="num">{String(index + 1).padStart(2, '0')}</div>
+                <div className="pair-text">
+                  <strong className="pair-bike">{pair.bike}</strong>
+                  <span className="pair-battery">Батарея · {pair.battery}</span>
+                </div>
+                <Button
+                  className="remove-button"
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  aria-label={`Удалить пару ${index + 1}`}
+                  onClick={() => setPairs((current) => current.filter((_, pairIndex) => pairIndex !== index))}
+                >
+                  ×
+                </Button>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            <div>
+              <span className="empty-icon" aria-hidden="true">＋</span>
+              <p>Добавленные пары появятся здесь</p>
+            </div>
+          </div>
+        )}
       </section>
 
-      <section className="list-head">
-        <h2>Список замен</h2>
-        <span>{pairs.length}</span>
-      </section>
-      {pairs.length ? (
-        <section className="pairs">
-          {pairs.map((pair, index) => (
-            <article key={`${index}-${pair.battery}`}>
-              <div className="num">{index + 1}</div>
-              <div className="pair-text">
-                <strong>{pair.bike}</strong>
-                <small>{pair.battery}</small>
-              </div>
-              <button
-                className="remove"
-                type="button"
-                aria-label={`Удалить пару ${index + 1}`}
-                onClick={() => setPairs((current) => current.filter((_, pairIndex) => pairIndex !== index))}
-              >
-                ×
-              </button>
-            </article>
-          ))}
-        </section>
-      ) : (
-        <div className="empty">Здесь появятся добавленные пары</div>
-      )}
-
-      <button className="finish" disabled={!pairs.length} onClick={finish}>
-        Замена завершена <span>→</span>
-      </button>
+      <Button className="finish" disabled={!pairs.length} onClick={finish}>
+        Завершить замену <span className="finish-arrow" aria-hidden="true">→</span>
+      </Button>
     </main>
   );
 }
