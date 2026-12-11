@@ -76,7 +76,7 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
 .scanner-overlay { position: fixed; z-index: 20; inset: 0; display: grid; visibility: hidden; place-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); background: #0009; opacity: 0; pointer-events: none; transition: opacity .15s, visibility .15s; }
 .scanner-overlay.visible { visibility: visible; opacity: 1; pointer-events: auto; }
 .scanner-panel { display: grid; width: min(100%, 520px); gap: 12px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 16px 48px #0004; }
-.qr-video { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: min(60vh, 520px); border-radius: 10px; background: #18181b; object-fit: cover; }
+.qr-video { display: block; width: 100%; aspect-ratio: 4 / 3; min-height: 190px; max-height: min(60vh, 520px); border-radius: 10px; background: #18181b; object-fit: cover; }
 .scanner-panel .button { width: 100%; }
 .error { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 9px; background: #fef2f2; color: var(--destructive); font-size: var(--text-support); line-height: var(--line-support); }
 .list-section { margin-top: 27px; }
