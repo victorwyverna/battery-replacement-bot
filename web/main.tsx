@@ -36,6 +36,7 @@ function App() {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const video = useRef<HTMLVideoElement | null>(null);
+  const reader = useRef<HTMLDivElement | null>(null);
   const scanner = useRef<QrScanner | null>(null);
   const scanGeneration = useRef(0);
 
@@ -49,6 +50,10 @@ function App() {
       scanner.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (scanning) reader.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [scanning]);
 
   function stopScan() {
     scanGeneration.current += 1;
@@ -210,6 +215,10 @@ function App() {
               />
             </div>
 
+            <div ref={reader} className={scanning ? 'reader visible' : 'reader'}>
+              <video ref={video} className="qr-video" muted playsInline />
+            </div>
+
             <div className="actions">
               <Button variant="secondary" type="button" onClick={() => scanning ? void stopScan() : void startScan()}>
                 {scanning ? 'Остановить' : 'Сканировать'}
@@ -222,13 +231,6 @@ function App() {
           {error && <p className="error" role="alert">{error}</p>}
         </CardContent>
       </Card>
-
-      <div className={scanning ? 'scanner-overlay visible' : 'scanner-overlay'} role="dialog" aria-modal="true" aria-label="Сканирование QR-кода" aria-hidden={!scanning}>
-        <div className="scanner-panel">
-          <video ref={video} className="qr-video" muted playsInline />
-          <Button variant="secondary" type="button" onClick={stopScan}>Остановить сканирование</Button>
-        </div>
-      </div>
 
       <section className="list-section">
         <div className="list-head">
