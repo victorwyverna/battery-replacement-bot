@@ -32,6 +32,7 @@ function App() {
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [battery, setBattery] = useState('');
   const [bike, setBike] = useState('');
+  const [counts, setCounts] = useState(['', '', '', '']);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const video = useRef<HTMLVideoElement | null>(null);
@@ -159,6 +160,24 @@ function App() {
     telegram.sendData(data);
   }
 
+  function finishCount(event: React.FormEvent) {
+    event.preventDefault();
+    const values = counts.map((value) => Number(value));
+    const data = JSON.stringify({
+      type: 'count-summary',
+      newWorking: values[0],
+      oldWorking: values[1],
+      newDefective: values[2],
+      oldDefective: values[3],
+    });
+    const telegram = window.Telegram?.WebApp;
+    if (!telegram) {
+      setError('Откройте страницу через Telegram, чтобы отправить итог в чат.');
+      return;
+    }
+    telegram.sendData(data);
+  }
+
   return (
     <main>
       {page === 'replacement' && <>
@@ -258,6 +277,35 @@ function App() {
         Завершить замену
       </Button>
       </>}
+
+      {page === 'count' && <Card className="entry-card">
+        <CardHeader>
+          <CardTitle>Подсчет батарей</CardTitle>
+          <CardDescription>Укажите количество рабочих и бракованных батарей</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="entry-form" onSubmit={finishCount}>
+            {['Новые рабочие', 'Старые рабочие', 'Новые брак', 'Старые брак'].map((label, index) => (
+              <div className="field" key={label}>
+                <label htmlFor={`count-${index}`}>{label}</label>
+                <Input
+                  id={`count-${index}`}
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  inputMode="numeric"
+                  value={counts[index]}
+                  onChange={(event) => setCounts((current) => current.map((value, i) => i === index ? event.target.value : value))}
+                  placeholder="0"
+                />
+              </div>
+            ))}
+            {error && <p className="error" role="alert">{error}</p>}
+            <Button className="finish" type="submit">Завершить подсчет</Button>
+          </form>
+        </CardContent>
+      </Card>}
 
       <nav className="bottom-nav" aria-label="Разделы приложения">
         <button

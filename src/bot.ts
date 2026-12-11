@@ -35,6 +35,30 @@ bot.on('message:web_app_data', async (ctx) => {
     if (raw.length > maxMessageLength) throw new Error('Summary is too large');
 
     const data: unknown = JSON.parse(raw);
+    if (data && typeof data === 'object' && 'type' in data && data.type === 'count-summary') {
+      const fields = [
+        ['Новые рабочие', 'newWorking'],
+        ['Старые рабочие', 'oldWorking'],
+        ['Новые брак', 'newDefective'],
+        ['Старые брак', 'oldDefective'],
+      ] as const;
+      const values = fields.map(([, key]) => {
+        const value = key in data ? data[key] : undefined;
+        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+          throw new Error('Invalid battery count');
+        }
+        return value;
+      });
+      const report = [
+        'Подсчет батарей завершен:',
+        '',
+        ...fields.map(([label], index) => `${label} – ${values[index]}`),
+      ].join('\n');
+      await ctx.reply(report);
+      await ctx.reply('Можно начать новый подсчет или замену!', { reply_markup: miniAppKeyboard() });
+      return;
+    }
+
     if (!data || typeof data !== 'object' || !('type' in data) || data.type !== 'replacement-summary' || !('pairs' in data)) {
       throw new Error('Invalid summary');
     }
