@@ -285,22 +285,24 @@ function App() {
         </CardHeader>
         <CardContent>
           <form className="entry-form" onSubmit={finishCount}>
-            {['Новые рабочие', 'Старые рабочие', 'Новые брак', 'Старые брак'].map((label, index) => (
-              <div className="field" key={label}>
-                <label htmlFor={`count-${index}`}>{label}</label>
-                <Input
-                  id={`count-${index}`}
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  inputMode="numeric"
-                  value={counts[index]}
-                  onChange={(event) => setCounts((current) => current.map((value, i) => i === index ? event.target.value : value))}
-                  placeholder="0"
-                />
-              </div>
-            ))}
+            <div className="count-fields">
+              {['Новые рабочие', 'Старые рабочие', 'Новые брак', 'Старые брак'].map((label, index) => (
+                <div className="field" key={label}>
+                  <label htmlFor={`count-${index}`}>{label}</label>
+                  <Input
+                    id={`count-${index}`}
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    inputMode="numeric"
+                    value={counts[index]}
+                    onChange={(event) => setCounts((current) => current.map((value, i) => i === index ? event.target.value : value))}
+                    placeholder="0"
+                  />
+                </div>
+              ))}
+            </div>
             {error && <p className="error" role="alert">{error}</p>}
             <Button className="finish" type="submit">Завершить подсчет</Button>
           </form>
