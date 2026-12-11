@@ -18,12 +18,13 @@
 Проект размещает Mini App как статический сайт, а Telegram-бот обрабатывает запросы через Vercel Function `/api/telegram`. В production бот использует webhook; постоянный локальный процесс запускать не нужно. Конфигурация сборки находится в `vercel.json`.
 
 1. Загрузите репозиторий в GitHub, импортируйте его в Vercel и выполните первый deploy. Vercel использует `npm run build` и каталог `dist`.
-2. В **Project Settings → Environment Variables** добавьте для Production:
+2. В проекте Vercel откройте **Analytics → Web Analytics** и нажмите **Enable**. Приложение подключает `@vercel/analytics`; после включения выполните новый production deploy, чтобы Vercel добавил маршруты сбора данных.
+3. В **Project Settings → Environment Variables** добавьте для Production:
    - `BOT_TOKEN` — токен от [@BotFather](https://t.me/BotFather).
    - `WEB_APP_URL` — HTTPS URL production-деплоя, например `https://your-project.vercel.app`, без завершающего `/`.
    - `TELEGRAM_WEBHOOK_SECRET` — секрет для проверки входящих webhook-запросов. Сгенерируйте, например, командой `openssl rand -hex 32`.
-3. Выполните redeploy после добавления переменных окружения.
-4. В терминале задайте переменные `BOT_TOKEN`, `WEB_APP_URL` и `TELEGRAM_WEBHOOK_SECRET` теми же значениями, что указали в Vercel. Не записывайте их в Git. Затем установите webhook:
+4. Выполните redeploy после добавления переменных окружения, если новый deploy ещё не был выполнен после включения аналитики.
+5. В терминале задайте переменные `BOT_TOKEN`, `WEB_APP_URL` и `TELEGRAM_WEBHOOK_SECRET` теми же значениями, что указали в Vercel. Не записывайте их в Git. Затем установите webhook:
 
    ```sh
    curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \

@@ -10,6 +10,7 @@
     "start": "tsx src/start-bot.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "dotenv": "^16.4.7",
     "grammy": "^1.35.0",
     "qr-scanner": "^1.4.2",
