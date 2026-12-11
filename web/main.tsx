@@ -91,7 +91,8 @@ function App() {
             downScaledHeight,
           };
         },
-        highlightScanRegion: true,
+        highlightScanRegion: false,
+        highlightCodeOutline: false,
         returnDetailedScanResult: true,
       },
     );
@@ -165,7 +166,7 @@ function App() {
       <Card className="entry-card">
         <CardHeader>
           <CardTitle>Добавить замену</CardTitle>
-          <CardDescription>Укажите байк и батарею, которую выдали.</CardDescription>
+          <CardDescription>Укажите байк и батарею, которую выдали</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="entry-form" onSubmit={addPair}>
@@ -213,7 +214,7 @@ function App() {
           <div>
             <div className="list-title">
               <h2>Список замен</h2>
-              <Badge className="badge-accent">{pairs.length} / {maxPairs}</Badge>
+              <Badge>{pairs.length} / {maxPairs}</Badge>
             </div>
             <p className="list-subtitle">Проверьте добавленные пары перед отправкой</p>
           </div>
