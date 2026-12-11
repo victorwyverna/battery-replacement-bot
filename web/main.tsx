@@ -215,7 +215,7 @@ function App() {
               id="battery"
               value={battery}
               maxLength={128}
-              readOnly
+              disabled
               placeholder="Отсканируйте QR-код на батарее"
               />
             </div>
