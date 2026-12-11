@@ -158,17 +158,14 @@ function App() {
       <header className="topbar">
         <div className="brand">
           <span className="mark"><img src={batteryIcon} alt="" /></span>
-          <div>
-            <p className="eyebrow">Складской процесс</p>
-            <h1>Замена батарей</h1>
-          </div>
+          <h1>Замена батарей</h1>
         </div>
-        <Badge className="session-badge">Новая сессия</Badge>
       </header>
 
       <Card className="entry-card">
         <CardHeader>
           <CardTitle>Добавить замену</CardTitle>
+          <p className="form-footnote">Можно добавить до {maxPairs} замен за одну сессию</p>
           <CardDescription>Укажите байк и батарею, которую установили.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -201,27 +198,25 @@ function App() {
 
             <div className="actions">
               <Button variant="secondary" type="button" onClick={() => scanning ? void stopScan() : void startScan()}>
-                <span aria-hidden="true">{scanning ? '■' : '▦'}</span>
                 {scanning ? 'Остановить' : 'Сканировать'}
               </Button>
               <Button type="submit" disabled={!battery.trim() || !bike.trim() || pairs.length >= maxPairs}>
-                Добавить пару <span aria-hidden="true">＋</span>
+                Добавить пару
               </Button>
             </div>
           </form>
           {error && <p className="error" role="alert">{error}</p>}
-          <p className="form-footnote">Можно добавить до {maxPairs} замен за одну сессию</p>
         </CardContent>
       </Card>
 
       <section className="list-section">
         <div className="list-head">
-          <div className="list-title">
-            <div>
+          <div>
+            <div className="list-title">
               <h2>Список замен</h2>
-              <p className="list-subtitle">Проверьте добавленные пары перед отправкой</p>
+              <Badge className="badge-accent">{pairs.length} / {maxPairs}</Badge>
             </div>
-            <Badge className="badge-accent">{pairs.length} / {maxPairs}</Badge>
+            <p className="list-subtitle">Проверьте добавленные пары перед отправкой</p>
           </div>
         </div>
         {pairs.length ? (
@@ -236,12 +231,11 @@ function App() {
                 <Button
                   className="remove-button"
                   variant="ghost"
-                  size="icon"
                   type="button"
                   aria-label={`Удалить пару ${index + 1}`}
                   onClick={() => setPairs((current) => current.filter((_, pairIndex) => pairIndex !== index))}
                 >
-                  ×
+                  Удалить
                 </Button>
               </Card>
             ))}
@@ -249,7 +243,6 @@ function App() {
         ) : (
           <div className="empty">
             <div>
-              <span className="empty-icon" aria-hidden="true">＋</span>
               <p>Добавленные пары появятся здесь</p>
             </div>
           </div>
@@ -257,7 +250,7 @@ function App() {
       </section>
 
       <Button className="finish" disabled={!pairs.length} onClick={finish}>
-        Завершить замену <span className="finish-arrow" aria-hidden="true">→</span>
+        Завершить замену
       </Button>
     </main>
   );
