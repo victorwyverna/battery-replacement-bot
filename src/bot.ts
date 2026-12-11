@@ -14,7 +14,7 @@ function miniAppKeyboard() {
     throw new Error('Set WEB_APP_URL to your HTTPS Mini App address');
   }
 
-  return new Keyboard().webApp('Открыть сканер батарей', url).resized();
+  return new Keyboard().webApp('Открыть приложение', url).resized();
 }
 
 bot.command('start', async (ctx) => {

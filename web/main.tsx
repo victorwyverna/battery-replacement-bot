@@ -281,7 +281,7 @@ function App() {
       {page === 'count' && <Card className="entry-card">
         <CardHeader>
           <CardTitle>Подсчет батарей</CardTitle>
-          <CardDescription>Укажите количество рабочих и бракованных батарей</CardDescription>
+          <CardDescription>Укажите кол-во рабочих и бракованных батарей</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="entry-form" onSubmit={finishCount}>
