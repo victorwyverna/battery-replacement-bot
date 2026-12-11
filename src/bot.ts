@@ -12,6 +12,22 @@ await bot.api.setMyCommands([
 
 const maxPairs = 30;
 const maxMessageLength = 4096;
+const timestampFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function formatTimestamp(date: Date) {
+  const parts = Object.fromEntries(
+    timestampFormatter.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  return `Дата: ${parts.day}.${parts.month}.${parts.year}\nВремя: ${parts.hour}:${parts.minute}`;
+}
 
 function miniAppKeyboard() {
   const url = process.env.WEB_APP_URL;
@@ -59,6 +75,8 @@ bot.on('message:web_app_data', async (ctx) => {
         'Подсчет батарей завершен:',
         '',
         ...fields.map(([label], index) => `${label} – ${values[index]}`),
+        '',
+        formatTimestamp(new Date()),
       ].join('\n');
       await ctx.reply(report);
       await ctx.reply('Передайте информацию о подсчете диспетчеру.', { reply_markup: miniAppKeyboard() });
@@ -106,6 +124,7 @@ bot.on('message:web_app_data', async (ctx) => {
       report += pair.battery;
       entities.push({ type: 'code', offset: batteryOffset, length: pair.battery.length });
     });
+    report += `\n\n${formatTimestamp(new Date())}`;
     if (report.length > maxMessageLength) throw new Error('Formatted summary is too large');
 
     await ctx.reply(report, { entities });
