@@ -26,6 +26,7 @@ declare global {
 
 const maxPairs = 30;
 const maxTelegramDataBytes = 4096;
+const bikeNumberPattern = /^[A-Z]{2}[0-9]{3}[A-Z]$/;
 
 function App() {
   const [page, setPage] = useState<Page>('replacement');
@@ -79,7 +80,7 @@ function App() {
       (result) => {
         if (generation !== scanGeneration.current) return;
         scanGeneration.current += 1;
-        setBattery(result.data.trim());
+        setBike(result.data.trim());
         setScanning(false);
         scanner.current?.destroy();
         scanner.current = null;
@@ -127,7 +128,7 @@ function App() {
       if (scanner.current === qr) scanner.current = null;
       if (generation === scanGeneration.current) {
         setScanning(false);
-        setError('Не удалось открыть камеру. Разрешите доступ или введите код вручную.');
+        setError('Не удалось открыть камеру. Разрешите доступ и отсканируйте QR-код на батарее.');
       }
     }
   }
@@ -136,7 +137,11 @@ function App() {
     event.preventDefault();
     const newBattery = battery.trim();
     const newBike = bike.trim();
-    if (!newBattery || !newBike) return;
+    if (!newBattery) return;
+    if (!bikeNumberPattern.test(newBike)) {
+      setError('Номер байка должен быть в формате YX341T: две заглавные английские буквы, три цифры и заглавная английская буква.');
+      return;
+    }
     if (pairs.length >= maxPairs) {
       setError(`За одну сессию можно добавить не более ${maxPairs} пар.`);
       return;
@@ -199,8 +204,8 @@ function App() {
               id="bike"
               value={bike}
               maxLength={128}
-              onChange={(event) => setBike(event.target.value)}
-              placeholder="Например, YX341T"
+              readOnly
+              placeholder="Отсканируйте QR-код на батарее"
               />
             </div>
 
@@ -211,7 +216,7 @@ function App() {
               value={battery}
               maxLength={128}
               onChange={(event) => setBattery(event.target.value)}
-              placeholder="Отсканируйте или введите номер"
+              placeholder="Введите номер батареи"
               />
             </div>
 
@@ -223,7 +228,7 @@ function App() {
               <Button variant="secondary" type="button" onClick={() => scanning ? void stopScan() : void startScan()}>
                 {scanning ? 'Остановить' : 'Сканировать'}
               </Button>
-              <Button type="submit" disabled={!battery.trim() || !bike.trim() || pairs.length >= maxPairs}>
+              <Button type="submit" disabled={!battery.trim() || pairs.length >= maxPairs}>
                 Добавить пару
               </Button>
             </div>
