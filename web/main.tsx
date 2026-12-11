@@ -139,7 +139,7 @@ function App() {
     const newBike = bike.trim();
     if (!newBattery) return;
     if (!bikeNumberPattern.test(newBike)) {
-      setError('Номер байка должен быть в формате YX341T: две заглавные английские буквы, три цифры и заглавная английская буква.');
+      setError('Формат номера байка: YX341T (две заглавные латинские буквы, три цифры, заглавная буква).');
       return;
     }
     if (pairs.length >= maxPairs) {
