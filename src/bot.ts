@@ -36,6 +36,7 @@ bot.on('message:web_app_data', async (ctx) => {
 
     const data: unknown = JSON.parse(raw);
     if (data && typeof data === 'object' && 'type' in data && data.type === 'count-summary') {
+      const summary = data as Record<string, unknown>;
       const fields = [
         ['Новые рабочие', 'newWorking'],
         ['Старые рабочие', 'oldWorking'],
@@ -43,7 +44,7 @@ bot.on('message:web_app_data', async (ctx) => {
         ['Старые брак', 'oldDefective'],
       ] as const;
       const values = fields.map(([, key]) => {
-        const value = key in data ? data[key] : undefined;
+        const value = summary[key];
         if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
           throw new Error('Invalid battery count');
         }
