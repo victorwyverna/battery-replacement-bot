@@ -80,7 +80,7 @@ function App() {
       (result) => {
         if (generation !== scanGeneration.current) return;
         scanGeneration.current += 1;
-        setBike(result.data.trim());
+        setBattery(result.data.trim());
         setScanning(false);
         scanner.current?.destroy();
         scanner.current = null;
@@ -203,9 +203,9 @@ function App() {
               <Input
               id="bike"
               value={bike}
-              maxLength={128}
-              readOnly
-              placeholder="Отсканируйте QR-код на батарее"
+              maxLength={6}
+              onChange={(event) => setBike(event.target.value)}
+              placeholder="Например, YX341T"
               />
             </div>
 
@@ -215,8 +215,8 @@ function App() {
               id="battery"
               value={battery}
               maxLength={128}
-              onChange={(event) => setBattery(event.target.value)}
-              placeholder="Введите номер батареи"
+              readOnly
+              placeholder="Отсканируйте QR-код на батарее"
               />
             </div>
 
