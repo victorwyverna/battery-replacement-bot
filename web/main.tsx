@@ -9,9 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './com
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
 
-const batteryIcon = new URL('./assets/battery-icon.jpg', import.meta.url).href;
-
 type Pair = { battery: string; bike: string };
+type Page = 'replacement' | 'count';
 
 declare global {
   interface Window {
@@ -29,6 +28,7 @@ const maxPairs = 30;
 const maxTelegramDataBytes = 4096;
 
 function App() {
+  const [page, setPage] = useState<Page>('replacement');
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [battery, setBattery] = useState('');
   const [bike, setBike] = useState('');
@@ -54,6 +54,11 @@ function App() {
     scanner.current?.destroy();
     scanner.current = null;
     setScanning(false);
+  }
+
+  function navigate(nextPage: Page) {
+    if (page === 'replacement' && nextPage !== 'replacement') stopScan();
+    setPage(nextPage);
   }
 
   async function startScan() {
@@ -156,13 +161,7 @@ function App() {
 
   return (
     <main>
-      <header className="topbar">
-        <div className="brand">
-          <span className="mark"><img src={batteryIcon} alt="" /></span>
-          <h1>Замена батарей</h1>
-        </div>
-      </header>
-
+      {page === 'replacement' && <>
       <Card className="entry-card">
         <CardHeader>
           <CardTitle>Добавить замену</CardTitle>
@@ -258,6 +257,34 @@ function App() {
       <Button className="finish" disabled={!pairs.length} onClick={finish}>
         Завершить замену
       </Button>
+      </>}
+
+      <nav className="bottom-nav" aria-label="Разделы приложения">
+        <button
+          className={page === 'replacement' ? 'nav-item active' : 'nav-item'}
+          type="button"
+          aria-current={page === 'replacement' ? 'page' : undefined}
+          onClick={() => navigate('replacement')}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="7" width="17" height="10" rx="2" />
+            <path d="M21 10v4M7 10v4m4-4v4m4-4v4" />
+          </svg>
+          <span>Замена</span>
+        </button>
+        <button
+          className={page === 'count' ? 'nav-item active' : 'nav-item'}
+          type="button"
+          aria-current={page === 'count' ? 'page' : undefined}
+          onClick={() => navigate('count')}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h3" />
+            <path d="m15 15 1.5 1.5L20 13" />
+          </svg>
+          <span>Подсчет</span>
+        </button>
+      </nav>
     </main>
   );
 }
