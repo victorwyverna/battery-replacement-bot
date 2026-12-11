@@ -36,6 +36,7 @@ function App() {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
   const video = useRef<HTMLVideoElement | null>(null);
+  const reader = useRef<HTMLDivElement | null>(null);
   const scanner = useRef<QrScanner | null>(null);
   const scanGeneration = useRef(0);
 
@@ -49,6 +50,10 @@ function App() {
       scanner.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (scanning) reader.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [scanning]);
 
   function stopScan() {
     scanGeneration.current += 1;
@@ -210,7 +215,7 @@ function App() {
               />
             </div>
 
-            <div className={scanning ? 'reader visible' : 'reader'}>
+            <div ref={reader} className={scanning ? 'reader visible' : 'reader'}>
               <video ref={video} className="qr-video" muted playsInline />
             </div>
 
