@@ -304,7 +304,9 @@ function App() {
               ))}
             </div>
             {error && <p className="error" role="alert">{error}</p>}
-            <Button className="finish" type="submit">Завершить подсчет</Button>
+            <Button className="finish" type="submit" disabled={!counts.every((count) => count.trim() !== '')}>
+              Завершить подсчет
+            </Button>
           </form>
         </CardContent>
       </Card>}
