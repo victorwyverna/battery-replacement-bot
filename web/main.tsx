@@ -36,6 +36,7 @@ function App() {
   const [counts, setCounts] = useState(['', '', '', '']);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState('');
+  const [bikeFormatError, setBikeFormatError] = useState(false);
   const video = useRef<HTMLVideoElement | null>(null);
   const reader = useRef<HTMLDivElement | null>(null);
   const scanner = useRef<QrScanner | null>(null);
@@ -80,7 +81,7 @@ function App() {
       (result) => {
         if (generation !== scanGeneration.current) return;
         scanGeneration.current += 1;
-        setBike(result.data.trim());
+        setBattery(result.data.trim());
         setScanning(false);
         scanner.current?.destroy();
         scanner.current = null;
@@ -139,7 +140,8 @@ function App() {
     const newBike = bike.trim();
     if (!newBattery) return;
     if (!bikeNumberPattern.test(newBike)) {
-      setError('Номер байка должен быть в формате YX341T: две заглавные английские буквы, три цифры и заглавная английская буква.');
+      setBikeFormatError(true);
+      setError('Формат номера байка: YX341T (две заглавные латинские буквы, три цифры, заглавная буква).');
       return;
     }
     if (pairs.length >= maxPairs) {
@@ -150,6 +152,7 @@ function App() {
     setPairs((current) => [...current, { battery: newBattery, bike: newBike }]);
     setBattery('');
     setBike('');
+    setBikeFormatError(false);
     setError('');
   }
 
@@ -203,9 +206,18 @@ function App() {
               <Input
               id="bike"
               value={bike}
-              maxLength={128}
-              readOnly
-              placeholder="Отсканируйте QR-код на батарее"
+              maxLength={6}
+              className={bikeFormatError ? 'input-invalid' : ''}
+              aria-invalid={bikeFormatError}
+              onChange={(event) => {
+                const value = event.target.value;
+                setBike(value);
+                if (bikeFormatError && bikeNumberPattern.test(value)) {
+                  setBikeFormatError(false);
+                  setError('');
+                }
+              }}
+              placeholder="Например, YX341T"
               />
             </div>
 
@@ -215,8 +227,8 @@ function App() {
               id="battery"
               value={battery}
               maxLength={128}
-              onChange={(event) => setBattery(event.target.value)}
-              placeholder="Введите номер батареи"
+              disabled
+              placeholder="Отсканируйте QR-код на батарее"
               />
             </div>
 
