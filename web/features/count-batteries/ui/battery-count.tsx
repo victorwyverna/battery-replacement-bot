@@ -31,7 +31,7 @@ export function BatteryCount() {
       <form onSubmit={finishCount}>
         <Section
           header="Подсчет батарей"
-          footer="Укажите кол-во рабочих и бракованных батарей"
+          footer="Укажите колличество рабочих и бракованных батарей"
         >
           <div className="count-form">
             <AppRoot
