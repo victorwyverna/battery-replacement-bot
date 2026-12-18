@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
-import { Badge, Cell, List, Section } from '@telegram-apps/telegram-ui';
+import {
+  Badge,
+  Button,
+  Cell,
+  Input,
+  List,
+  Section,
+} from '@telegram-apps/telegram-ui';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
-import { Button, Input } from '../../../shared/ui';
 import { useQrScanner } from '../../../shared/lib/qr-scanner';
 
 const maxPairs = 30;
@@ -64,13 +70,14 @@ export function Replacement() {
       >
         <div className="replacement-form">
           <form className="entry-form" onSubmit={addPair}>
-            <div className="field">
-              <label htmlFor="bike">Номер байка</label>
+            <div className="replacement-field">
               <Input
                 id="bike"
+                header="Номер байка"
+                aria-label="Номер байка"
                 value={bike}
                 maxLength={6}
-                className={bikeFormatError ? 'input-invalid' : ''}
+                status={bikeFormatError ? 'error' : undefined}
                 aria-invalid={bikeFormatError}
                 onChange={(event) => {
                   const value = event.target.value;
@@ -84,10 +91,11 @@ export function Replacement() {
               />
             </div>
 
-            <div className="field">
-              <label htmlFor="battery">Номер батареи</label>
+            <div className="replacement-field">
               <Input
                 id="battery"
+                header="Номер батареи"
+                aria-label="Номер батареи"
                 value={battery}
                 maxLength={128}
                 disabled
@@ -104,13 +112,18 @@ export function Replacement() {
 
             <div className="actions">
               <Button
-                variant="secondary"
+                mode="gray"
+                size="m"
+                stretched
                 type="button"
                 onClick={() => (scanning ? void stopScan() : void startScan())}
               >
                 {scanning ? 'Остановить' : 'Сканировать'}
               </Button>
               <Button
+                mode="filled"
+                size="m"
+                stretched
                 type="submit"
                 disabled={!battery.trim() || pairs.length >= maxPairs}
               >
@@ -147,9 +160,9 @@ export function Replacement() {
               multiline
               after={
                 <Button
-                  className="remove-button"
-                  variant="ghost"
-                  size="icon"
+                  className="replacement-remove-button"
+                  mode="plain"
+                  size="m"
                   type="button"
                   aria-label={`Удалить пару ${index + 1}`}
                   title="Удалить"
@@ -188,7 +201,14 @@ export function Replacement() {
         )}
       </Section>
 
-      <Button className="finish" disabled={!pairs.length} onClick={finish}>
+      <Button
+        className="finish"
+        mode="filled"
+        size="m"
+        stretched
+        disabled={!pairs.length}
+        onClick={finish}
+      >
         Завершить замену
       </Button>
     </List>

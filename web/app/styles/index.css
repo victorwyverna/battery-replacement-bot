@@ -61,7 +61,7 @@ main {
   max-width: 560px;
   min-height: 100vh;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 32px) 20px
+  padding: env(safe-area-inset-top) 20px
     calc(env(safe-area-inset-bottom) + 104px);
 }
 .topbar {
@@ -186,10 +186,6 @@ label {
   box-shadow: 0 0 0 3px #18181b0a;
   outline: 0;
 }
-.input.input-invalid {
-  border-color: var(--destructive);
-  box-shadow: 0 0 0 1px var(--destructive);
-}
 .input:disabled {
   border-color: #d4d4d8;
   background: var(--muted);
@@ -297,11 +293,31 @@ label {
   font-size: var(--text-support);
   line-height: var(--line-support);
 }
+.replacement-remove-button {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.replacement-remove-button svg {
+  width: 18px;
+  height: 18px;
+}
 .replacement-list {
   padding: 0;
 }
 .replacement-form {
   padding: 16px;
+}
+/* Remove FormInput's outer side and bottom spacing. */
+.replacement-form .replacement-field > div {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+/* Keep the floating header aligned after removing the outer 22px inset. */
+.replacement-form .replacement-field > div > label + * {
+  left: 10px;
+  max-width: calc(100% - 42px);
 }
 .replacement-list-title {
   display: flex;
@@ -320,7 +336,6 @@ label {
   line-height: var(--line-support);
 }
 .finish {
-  width: 100%;
   margin-top: 16px;
 }
 /* Tabbar's padding shorthand overrides FixedLayout's safe-area padding. */
