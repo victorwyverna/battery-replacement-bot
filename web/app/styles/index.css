@@ -313,7 +313,7 @@ label {
   gap: 8px;
 }
 .replacement-form .actions {
-  margin-top: 0;
+  margin-top: 16px;
 }
 /* Scope the library's outlined inputs to this form without adding a layout box. */
 .replacement-fields {
