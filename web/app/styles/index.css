@@ -299,9 +299,23 @@ label {
   height: 38px;
   padding: 0;
 }
-.replacement-remove-button svg {
-  width: 18px;
-  height: 18px;
+.app-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: var(--app-icon) center / contain no-repeat;
+  mask: var(--app-icon) center / contain no-repeat;
+}
+.app-icon-power {
+  --app-icon: url('../../assets/power_24.svg');
+}
+.app-icon-actions {
+  --app-icon: url('../../assets/actions_24.svg');
+}
+.app-icon-bin {
+  --app-icon: url('../../assets/bin_24.svg');
 }
 .replacement-list {
   padding: 0;
