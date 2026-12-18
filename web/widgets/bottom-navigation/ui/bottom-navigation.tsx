@@ -6,11 +6,7 @@ export function BottomNavigation() {
   const navigate = useNavigate();
 
   return (
-    <Tabbar
-      className="bottom-navigation"
-      role="navigation"
-      aria-label="Разделы приложения"
-    >
+    <Tabbar role="navigation" aria-label="Разделы приложения">
       <Tabbar.Item
         text="Замена"
         selected={pathname === '/replacement'}
