@@ -11,6 +11,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   useEffect(initializeTelegram, []);
   return <AppRoot
+    platform="ios"
     className={pathname === '/replacement-2' ? 'telegram-page' : undefined}
   ><SessionProvider>
     <main><Outlet /><BottomNavigation /></main>

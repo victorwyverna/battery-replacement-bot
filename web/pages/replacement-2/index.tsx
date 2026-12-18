@@ -1,10 +1,10 @@
-import { AppRoot, Button, Input, Placeholder, Section } from '@telegram-apps/telegram-ui';
+import { Button, Input, List, Placeholder, Section } from '@telegram-apps/telegram-ui';
 
 export function ReplacementTwoPage() {
-  return <AppRoot platform="ios" className="replacement-two">
+  return <List className="replacement-two">
     <Section
       aria-label="Замена"
-      header={<h2 className="replacement-two-heading">Замена</h2>}
+      header={<Section.Header large>Замена</Section.Header>}
     >
       <div className="replacement-two-form">
         <div className="replacement-two-field">
@@ -41,5 +41,5 @@ export function ReplacementTwoPage() {
         description="Здесь появятся ваши замены"
       />
     </Section>
-  </AppRoot>;
+  </List>;
 }
