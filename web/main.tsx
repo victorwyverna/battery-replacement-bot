@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import QrScanner from 'qr-scanner';
+import { AppRoot } from '@telegram-apps/telegram-ui';
+import '@telegram-apps/telegram-ui/dist/styles.css';
 import './style.css';
 import { Badge } from './components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
@@ -388,9 +390,9 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <>
+  <AppRoot>
     <App />
     <Analytics />
     <SpeedInsights />
-  </>,
+  </AppRoot>,
 );
