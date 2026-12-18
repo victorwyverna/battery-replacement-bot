@@ -136,7 +136,7 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
   color: var(--tgui--secondary_hint_color);
   transition: border-color .15s;
 }
-.replacement-two-field label {
+.replacement-two-field > label {
   position: absolute;
   top: -11px;
   left: 10px;
@@ -147,20 +147,20 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
   line-height: 20px;
   font-weight: 600;
 }
-.replacement-two-field input {
-  display: block;
+.replacement-two-field > div { width: 100%; min-width: 0; }
+.replacement-two-field .replacement-two-input {
   width: 100%;
   min-width: 0;
-  height: 24px;
+  height: 42px;
+  min-height: 0;
   padding: 0;
-  border: 0;
   border-radius: 0;
-  outline: none;
   background: transparent;
-  color: var(--tgui--text_color);
-  font: inherit;
-  font-size: 17px;
-  line-height: 24px;
+  box-shadow: none;
+}
+.replacement-two-field input {
+  height: 24px;
+  outline: none;
   caret-color: var(--tgui--link_color);
 }
 .replacement-two-field input::placeholder { color: var(--tgui--secondary_hint_color); opacity: 1; }

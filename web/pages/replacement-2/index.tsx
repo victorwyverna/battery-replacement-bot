@@ -1,4 +1,4 @@
-import { AppRoot, Button, Placeholder, Section } from '@telegram-apps/telegram-ui';
+import { AppRoot, Button, Input, Placeholder, Section } from '@telegram-apps/telegram-ui';
 
 export function ReplacementTwoPage() {
   return <AppRoot platform="ios" className="replacement-two">
@@ -9,7 +9,8 @@ export function ReplacementTwoPage() {
       <div className="replacement-two-form">
         <div className="replacement-two-field">
           <label htmlFor="replacement-two-bike">Номер байка</label>
-          <input
+          <Input
+            className="replacement-two-input"
             id="replacement-two-bike"
             name="bike"
             placeholder="Например, YX341T"
@@ -19,7 +20,8 @@ export function ReplacementTwoPage() {
         </div>
         <div className="replacement-two-field">
           <label htmlFor="replacement-two-battery">Номер батареи</label>
-          <input
+          <Input
+            className="replacement-two-input"
             id="replacement-two-battery"
             name="battery"
             placeholder="Номер батареи"
