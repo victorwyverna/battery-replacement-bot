@@ -7,8 +7,8 @@ export function ReplacementTwoPage() {
       header={<h2 className="replacement-two-heading">Замена</h2>}
     >
       <div className="replacement-two-form">
-        <fieldset className="replacement-two-field">
-          <legend><label htmlFor="replacement-two-bike">Номер байка</label></legend>
+        <div className="replacement-two-field">
+          <label htmlFor="replacement-two-bike">Номер байка</label>
           <input
             id="replacement-two-bike"
             name="bike"
@@ -16,9 +16,9 @@ export function ReplacementTwoPage() {
             maxLength={6}
             autoComplete="off"
           />
-        </fieldset>
-        <fieldset className="replacement-two-field">
-          <legend><label htmlFor="replacement-two-battery">Номер батареи</label></legend>
+        </div>
+        <div className="replacement-two-field">
+          <label htmlFor="replacement-two-battery">Номер батареи</label>
           <input
             id="replacement-two-battery"
             name="battery"
@@ -26,7 +26,7 @@ export function ReplacementTwoPage() {
             maxLength={128}
             autoComplete="off"
           />
-        </fieldset>
+        </div>
         <div className="replacement-two-actions">
           <Button type="button" mode="bezeled" size="m" stretched>Сканировать</Button>
           <Button type="button" size="m" stretched>Добавить пару</Button>

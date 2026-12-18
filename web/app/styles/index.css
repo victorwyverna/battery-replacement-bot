@@ -121,10 +121,13 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
   border-radius: 12px;
   background: var(--tgui--section_bg_color);
 }
-.replacement-two-form { display: grid; gap: 16px; padding: 16px; }
+.replacement-two-form { display: grid; gap: 20px; padding: 24px 16px 16px; }
 .replacement-two-field {
+  position: relative;
+  display: flex;
+  align-items: center;
   min-width: 0;
-  height: 48px;
+  height: 46px;
   min-height: 0;
   margin: 0;
   padding: 0 16px;
@@ -133,8 +136,17 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
   color: var(--tgui--secondary_hint_color);
   transition: border-color .15s;
 }
-.replacement-two-field legend { padding: 0 6px; margin-left: -6px; }
-.replacement-two-field label { color: inherit; font-size: 14px; line-height: 20px; font-weight: 600; }
+.replacement-two-field label {
+  position: absolute;
+  top: -11px;
+  left: 10px;
+  padding: 0 6px;
+  background: var(--tgui--section_bg_color);
+  color: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
 .replacement-two-field input {
   display: block;
   width: 100%;
@@ -156,7 +168,7 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
 .replacement-two-field:has(input[aria-invalid='true']) { border-color: var(--tgui--destructive_text_color); color: var(--tgui--destructive_text_color); }
 .replacement-two-field:has(input:disabled) { opacity: .5; }
 .replacement-two-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.replacement-two-actions button { height: 48px; min-height: 48px; }
+.replacement-two-actions button { height: 46px; min-height: 46px; }
 .replacement-two-placeholder { justify-content: center; }
 .telegram-page .bottom-nav {
   background: var(--tgui--section_bg_color);
