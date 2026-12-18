@@ -1,16 +1,8 @@
 import React, { useState } from 'react';
+import { Badge, Cell, List, Section } from '@telegram-apps/telegram-ui';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
-import {
-  Badge,
-  Button,
-  Input,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from '../../../shared/ui';
+import { Button, Input } from '../../../shared/ui';
 import { useQrScanner } from '../../../shared/lib/qr-scanner';
 
 const maxPairs = 30;
@@ -65,15 +57,12 @@ export function Replacement() {
   }
 
   return (
-    <>
-      <Card className="entry-card">
-        <CardHeader>
-          <CardTitle>Добавить замену</CardTitle>
-          <CardDescription>
-            Укажите байк и батарею, которую выдали
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <List className="replacement-list">
+      <Section
+        header="Замена батарей"
+        footer="Укажите номер байка курьера, отсканируйте QR-код батареи, которую выдали, а затем добавьте пару"
+      >
+        <div className="replacement-form">
           <form className="entry-form" onSubmit={addPair}>
             <div className="field">
               <label htmlFor="bike">Номер байка</label>
@@ -134,31 +123,29 @@ export function Replacement() {
               {error}
             </p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </Section>
 
-      <section className="list-section">
-        <div className="list-head">
-          <div>
-            <div className="list-title">
-              <h2>Список замен</h2>
-              <Badge>
+      <Section
+        header={
+          <Section.Header>
+            <span className="replacement-list-title">
+              Список замен
+              <Badge type="number" mode="gray">
                 {pairs.length} / {maxPairs}
               </Badge>
-            </div>
-            <p className="list-subtitle">
-              Проверьте добавленные пары перед отправкой
-            </p>
-          </div>
-        </div>
+            </span>
+          </Section.Header>
+        }
+        footer="Проверьте добавленные пары перед отправкой"
+      >
         {pairs.length ? (
-          <div className="pairs">
-            {pairs.map((pair, index) => (
-              <Card className="pair-card" key={`${index}-${pair.battery}`}>
-                <div className="pair-text">
-                  <strong className="pair-bike">{pair.bike}</strong>
-                  <span className="pair-battery">{pair.battery}</span>
-                </div>
+          pairs.map((pair, index) => (
+            <Cell
+              key={`${index}-${pair.battery}`}
+              subtitle={pair.battery}
+              multiline
+              after={
                 <Button
                   className="remove-button"
                   variant="ghost"
@@ -187,9 +174,11 @@ export function Replacement() {
                     <path d="M10 11v5M14 11v5" />
                   </svg>
                 </Button>
-              </Card>
-            ))}
-          </div>
+              }
+            >
+              {pair.bike}
+            </Cell>
+          ))
         ) : (
           <div className="empty">
             <div>
@@ -197,11 +186,11 @@ export function Replacement() {
             </div>
           </div>
         )}
-      </section>
+      </Section>
 
       <Button className="finish" disabled={!pairs.length} onClick={finish}>
         Завершить замену
       </Button>
-    </>
+    </List>
   );
 }
