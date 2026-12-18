@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes';
-import { AppRoot } from '@telegram-apps/telegram-ui';
+import { AppRoot, Input } from '@telegram-apps/telegram-ui';
 import { SessionProvider } from '../../entities/session';
 import { Replacement } from '../../features/replace-battery/ui/replacement';
 
@@ -137,8 +137,8 @@ it('shows a recovery link for unknown URLs', async () => {
 });
 
 it.each(['ios', 'base'] as const)(
-  'keeps replacement field labels visible on %s',
-  (platform) => {
+  'uses native library headers and field states on %s',
+  async (platform) => {
     render(
       <AppRoot platform={platform} appearance="light">
         <SessionProvider>
@@ -146,8 +146,44 @@ it.each(['ios', 'base'] as const)(
         </SessionProvider>
       </AppRoot>,
     );
-    for (const name of ['Номер байка', 'Номер батареи']) {
-      expect(screen.getByText(name)).toBeTruthy();
-    }
+    render(
+      <AppRoot platform="base" appearance="light">
+        <Input header="Reference" aria-label="Reference" />
+        <Input
+          header="Disabled reference"
+          aria-label="Disabled reference"
+          disabled
+        />
+        <Input
+          header="Error reference"
+          aria-label="Error reference"
+          status="error"
+        />
+      </AppRoot>,
+    );
+    const bike = screen.getByLabelText('Номер байка');
+    const reference = screen.getByLabelText('Reference');
+    const wrapper = (input: HTMLElement) => input.parentElement!.parentElement!;
+    const bikeHeader = screen.getByText('Номер байка');
+    const referenceHeader = screen.getByText('Reference');
+    expect(bikeHeader.tagName).toBe(referenceHeader.tagName);
+    expect(bikeHeader.className).toBe(referenceHeader.className);
+    expect(wrapper(bike).className).toBe(wrapper(reference).className);
+    expect(wrapper(screen.getByLabelText('Номер батареи')).className).toBe(
+      wrapper(screen.getByLabelText('Disabled reference')).className,
+    );
+    fireEvent.focus(bike);
+    fireEvent.focus(reference);
+    expect(wrapper(bike).className).toBe(wrapper(reference).className);
+    fireEvent.blur(bike);
+    fireEvent.blur(reference);
+    expect(wrapper(bike).className).toBe(wrapper(reference).className);
+    fireEvent.click(screen.getByText('Сканировать'));
+    await act(async () => camera.decode?.({ data: 'battery-1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить пару' }));
+    expect(bike.getAttribute('aria-invalid')).toBe('true');
+    expect(wrapper(bike).className).toBe(
+      wrapper(screen.getByLabelText('Error reference')).className,
+    );
   },
 );
