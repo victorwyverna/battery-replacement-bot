@@ -36,7 +36,13 @@ beforeEach(() => {
   vi.stubGlobal('Response', window.Response);
   camera.destroy.mockClear();
   window.Telegram = {
-    WebApp: { ready: vi.fn(), expand: vi.fn(), sendData: vi.fn() },
+    WebApp: {
+      ready: vi.fn(),
+      expand: vi.fn(),
+      sendData: vi.fn(),
+      onEvent: vi.fn(),
+      offEvent: vi.fn(),
+    },
   };
 });
 afterEach(cleanup);
@@ -136,18 +142,27 @@ it('shows a recovery link for unknown URLs', async () => {
   );
 });
 
-it.each(['ios', 'base'] as const)(
-  'uses native library headers and field states on %s',
-  async (platform) => {
+it.each([
+  ['ios', 'light'],
+  ['base', 'light'],
+  ['ios', 'dark'],
+  ['base', 'dark'],
+] as const)(
+  'uses native library headers, appearance and field states on %s in %s',
+  async (platform, appearance) => {
     render(
-      <AppRoot platform={platform} appearance="light">
+      <AppRoot platform={platform} appearance={appearance}>
         <SessionProvider>
           <Replacement />
         </SessionProvider>
       </AppRoot>,
     );
     render(
-      <AppRoot platform="base" appearance="light">
+      <AppRoot
+        platform="base"
+        appearance={appearance}
+        data-testid="reference-root"
+      >
         <Input header="Reference" aria-label="Reference" />
         <Input
           header="Disabled reference"
@@ -161,6 +176,10 @@ it.each(['ios', 'base'] as const)(
         />
       </AppRoot>,
     );
+    const fieldsRoot = document.querySelector('.replacement-fields')!;
+    for (const name of screen.getByTestId('reference-root').classList) {
+      expect(fieldsRoot.classList.contains(name)).toBe(true);
+    }
     const bike = screen.getByLabelText('Номер байка');
     const reference = screen.getByLabelText('Reference');
     const wrapper = (input: HTMLElement) => input.parentElement!.parentElement!;
@@ -203,7 +222,7 @@ it('follows Telegram appearance changes and unsubscribes on unmount', () => {
   expect(event).toBe('themeChanged');
   act(() => {
     telegram.colorScheme = 'light';
-    update();
+    for (const [, listener] of onEvent.mock.calls) listener();
   });
   expect(
     document.querySelector('.app-root')?.getAttribute('data-appearance'),
@@ -231,7 +250,7 @@ it('follows system appearance outside Telegram and removes the listener', () => 
     expect(event).toBe('change');
     act(() => {
       media.matches = false;
-      update();
+      for (const [, listener] of media.addEventListener.mock.calls) listener();
     });
     expect(
       document.querySelector('.app-root')?.getAttribute('data-appearance'),
@@ -243,3 +262,17 @@ it('follows system appearance outside Telegram and removes the listener', () => 
     window.matchMedia = originalMatchMedia;
   }
 });
+
+it.each(['light', 'dark'] as const)(
+  'inherits %s appearance in count fields',
+  (appearance) => {
+    window.Telegram!.WebApp!.colorScheme = appearance;
+    open('/count');
+    const root = document.querySelector('.app-root')!;
+    const fields = document.querySelector('.count-fields')!;
+    for (const name of root.classList) {
+      if (name !== 'app-root')
+        expect(fields.classList.contains(name)).toBe(true);
+    }
+  },
+);
