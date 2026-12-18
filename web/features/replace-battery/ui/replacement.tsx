@@ -70,36 +70,34 @@ export function Replacement() {
       >
         <div className="replacement-form">
           <form className="entry-form" onSubmit={addPair}>
-            <div className="field">
-              <label htmlFor="bike">Номер байка</label>
-              <Input
-                id="bike"
-                value={bike}
-                maxLength={6}
-                status={bikeFormatError ? 'error' : undefined}
-                aria-invalid={bikeFormatError}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setBike(value);
-                  if (bikeFormatError && bikeNumberPattern.test(value)) {
-                    setBikeFormatError(false);
-                    setError('');
-                  }
-                }}
-                placeholder="Например, YX341T"
-              />
-            </div>
+            <Input
+              id="bike"
+              header="Номер байка"
+              aria-label="Номер байка"
+              value={bike}
+              maxLength={6}
+              status={bikeFormatError ? 'error' : undefined}
+              aria-invalid={bikeFormatError}
+              onChange={(event) => {
+                const value = event.target.value;
+                setBike(value);
+                if (bikeFormatError && bikeNumberPattern.test(value)) {
+                  setBikeFormatError(false);
+                  setError('');
+                }
+              }}
+              placeholder="Например, YX341T"
+            />
 
-            <div className="field">
-              <label htmlFor="battery">Номер батареи</label>
-              <Input
-                id="battery"
-                value={battery}
-                maxLength={128}
-                disabled
-                placeholder="Отсканируйте QR-код на батарее"
-              />
-            </div>
+            <Input
+              id="battery"
+              header="Номер батареи"
+              aria-label="Номер батареи"
+              value={battery}
+              maxLength={128}
+              disabled
+              placeholder="Отсканируйте QR-код на батарее"
+            />
 
             <div
               ref={reader}
