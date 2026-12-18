@@ -18,11 +18,7 @@ beforeEach(() => {
   vi.stubGlobal('Request', window.Request);
   vi.stubGlobal('Response', window.Response);
   camera.destroy.mockClear();
-  Element.prototype.scrollIntoView = vi.fn();
-  window.Telegram = { WebApp: Object.assign(
-    { ready: vi.fn(), expand: vi.fn(), sendData: vi.fn() },
-    { onEvent: vi.fn(), offEvent: vi.fn(), colorScheme: 'light', platform: 'android' },
-  ) };
+  window.Telegram = { WebApp: { ready: vi.fn(), expand: vi.fn(), sendData: vi.fn() } };
 });
 afterEach(cleanup);
 function open(path = '/') {
@@ -67,34 +63,6 @@ it('destroys the camera and ignores stale scan callbacks after leaving replaceme
 it.each(['/replacement-2', '/count-2'])('keeps reserved route %s and active navigation', (path) => {
   open(path);
   expect(document.querySelector('[aria-current="page"]')?.getAttribute('href')).toBe(path);
-});
-it('shares one Telegram UI theme subscription across the layout and replacement page', async () => {
-  const router = open('/replacement-2');
-  const telegram = window.Telegram!.WebApp!;
-  const subscriptions = vi.mocked((telegram as typeof telegram & { onEvent: ReturnType<typeof vi.fn> }).onEvent);
-  const themeSubscriptions = subscriptions.mock.calls.filter(([event]) => event === 'themeChanged');
-  expect(themeSubscriptions).toHaveLength(1);
-  const root = document.querySelector('.telegram-page')!;
-  const lightClasses = root.className;
-  act(() => {
-    Object.assign(telegram, { colorScheme: 'dark' });
-    themeSubscriptions[0][1]();
-  });
-  expect(root.className).not.toBe(lightClasses);
-  act(() => {
-    Object.assign(telegram, { colorScheme: 'light' });
-    themeSubscriptions[0][1]();
-  });
-  expect(root.className).toBe(lightClasses);
-  const bike = screen.getByRole('textbox', { name: 'Номер байка' }) as HTMLInputElement;
-  fireEvent.change(bike, { target: { value: 'YX341T' } });
-  expect(bike.value).toBe('YX341T');
-  await act(async () => { await router.navigate('/count-2'); });
-  await act(async () => { await router.navigate('/replacement-2'); });
-  expect(subscriptions.mock.calls.filter(([event]) => event === 'themeChanged')).toHaveLength(1);
-  cleanup();
-  expect((telegram as typeof telegram & { offEvent: ReturnType<typeof vi.fn> }).offEvent)
-    .toHaveBeenCalledWith('themeChanged', themeSubscriptions[0][1]);
 });
 it('shows a recovery link for unknown URLs', async () => {
   const router = open('/missing');

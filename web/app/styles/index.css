@@ -51,7 +51,7 @@ h1 { margin: 0; font-size: var(--text-page-title); line-height: var(--line-page-
 .entry-form { display: grid; gap: 15px; }
 .field { display: grid; gap: 7px; }
 .count-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 10px; }
-.field > label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-support); font-weight: 600; }
+label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-support); font-weight: 600; }
 .input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--foreground); font-size: var(--text-body); line-height: var(--line-body); transition: border-color .15s, box-shadow .15s; }
 .input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
 .input[type='number']::-webkit-inner-spin-button, .input[type='number']::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
@@ -100,74 +100,3 @@ h1 { margin: 0; font-size: var(--text-page-title); line-height: var(--line-page-
 @media (max-width: 380px) {
   main { padding-right: 15px; padding-left: 15px; }
 }
-
-.telegram-page {
-  min-height: 100vh;
-  background: var(--tgui--secondary_bg_color);
-  color: var(--tgui--text_color);
-  font-family: var(--tgui--font-family);
-}
-.telegram-page main { padding-right: 16px; padding-left: 16px; }
-.replacement-two { display: grid; gap: 24px; padding: 0; }
-.telegram-page h1 { font-family: var(--tgui--font-family); letter-spacing: normal; }
-.replacement-two-placeholder {
-  min-height: 112px;
-  border-radius: 12px;
-  background: var(--tgui--section_bg_color);
-}
-.replacement-two-form { display: grid; gap: 20px; padding: 24px 16px 16px; }
-.replacement-two-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  height: 46px;
-  min-height: 0;
-  margin: 0;
-  padding: 0 16px;
-  border: 2px solid var(--tgui--outline);
-  border-radius: 16px;
-  color: var(--tgui--secondary_hint_color);
-  transition: border-color .15s;
-}
-.replacement-two-field > label {
-  position: absolute;
-  top: -11px;
-  left: 10px;
-  padding: 0 6px;
-  background: var(--tgui--section_bg_color);
-  color: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-}
-.replacement-two-field > div { width: 100%; min-width: 0; }
-.replacement-two-field .replacement-two-input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.replacement-two-field input {
-  height: 24px;
-  outline: none;
-  caret-color: var(--tgui--link_color);
-}
-.replacement-two-field input::placeholder { color: var(--tgui--secondary_hint_color); opacity: 1; }
-.replacement-two-field:focus-within { border-color: var(--tgui--link_color); color: var(--tgui--link_color); }
-.replacement-two-field:has(input[aria-invalid='true']) { border-color: var(--tgui--destructive_text_color); color: var(--tgui--destructive_text_color); }
-.replacement-two-field:has(input:disabled) { opacity: .5; }
-.replacement-two-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.replacement-two-actions button { height: 46px; min-height: 46px; }
-.replacement-two-placeholder { justify-content: center; }
-.telegram-page .bottom-nav {
-  background: var(--tgui--section_bg_color);
-  border-color: var(--tgui--divider);
-  box-shadow: none;
-}
-.telegram-page .nav-item { color: var(--tgui--hint_color); }
-.telegram-page .nav-item.active { color: var(--tgui--link_color); }
