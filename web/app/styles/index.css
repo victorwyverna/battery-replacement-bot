@@ -46,6 +46,10 @@
   color-scheme: dark;
 }
 
+.app-root[data-appearance='dark'] .bottom-navigation {
+  background: var(--background);
+}
+
 * {
   box-sizing: border-box;
 }
