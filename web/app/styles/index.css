@@ -100,3 +100,33 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
 @media (max-width: 380px) {
   main { padding-right: 15px; padding-left: 15px; }
 }
+
+.telegram-page {
+  min-height: 100vh;
+  background: var(--tgui--secondary_bg_color);
+  color: var(--tgui--text_color);
+  font-family: var(--tgui--font-family);
+}
+.telegram-page main { padding-right: 16px; padding-left: 16px; }
+.replacement-two { display: grid; gap: 24px; }
+.replacement-two-heading {
+  margin: 0;
+  padding: 0 16px 8px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.replacement-two-empty,
+.replacement-two-placeholder {
+  min-height: 112px;
+  border-radius: 12px;
+  background: var(--tgui--section_bg_color);
+}
+.replacement-two-placeholder { justify-content: center; }
+.telegram-page .bottom-nav {
+  background: var(--tgui--section_bg_color);
+  border-color: var(--tgui--divider);
+  box-shadow: none;
+}
+.telegram-page .nav-item { color: var(--tgui--hint_color); }
+.telegram-page .nav-item.active { color: var(--tgui--link_color); }
