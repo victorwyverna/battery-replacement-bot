@@ -124,8 +124,10 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
 .replacement-two-form { display: grid; gap: 16px; padding: 16px; }
 .replacement-two-field {
   min-width: 0;
+  height: 48px;
+  min-height: 0;
   margin: 0;
-  padding: 0 16px 12px;
+  padding: 0 16px;
   border: 2px solid var(--tgui--outline);
   border-radius: 16px;
   color: var(--tgui--secondary_hint_color);
@@ -137,7 +139,7 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
   display: block;
   width: 100%;
   min-width: 0;
-  height: 28px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -154,6 +156,7 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
 .replacement-two-field:has(input[aria-invalid='true']) { border-color: var(--tgui--destructive_text_color); color: var(--tgui--destructive_text_color); }
 .replacement-two-field:has(input:disabled) { opacity: .5; }
 .replacement-two-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.replacement-two-actions button { height: 48px; min-height: 48px; }
 .replacement-two-placeholder { justify-content: center; }
 .telegram-page .bottom-nav {
   background: var(--tgui--section_bg_color);
