@@ -388,6 +388,14 @@ label {
 .finish {
   margin-top: 16px;
 }
+/* Tabbar's padding shorthand overrides FixedLayout's safe-area padding. */
+.app-root .bottom-navigation {
+  padding-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--tg-safe-area-inset-bottom, 0px),
+    var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+}
 @media (max-width: 380px) {
   main {
     padding-right: 15px;
