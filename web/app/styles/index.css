@@ -309,6 +309,15 @@ label {
 .replacement-form {
   padding: 16px;
 }
+/* Input's outer FormInput adds side padding around the field itself. */
+.replacement-form .replacement-field > div {
+  padding-inline: 0;
+}
+/* Keep the floating header aligned after removing the outer 22px inset. */
+.replacement-form .replacement-field > div > label + * {
+  left: 10px;
+  max-width: calc(100% - 42px);
+}
 .replacement-list-title {
   display: flex;
   align-items: center;
