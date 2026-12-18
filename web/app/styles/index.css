@@ -346,7 +346,7 @@ label {
 }
 .count-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px 16px;
 }
 .count-field {
@@ -355,10 +355,12 @@ label {
   min-width: 0;
 }
 /* The form supplies the outer inset; keep only room for the floating title. */
-.replacement-field > div {
+.replacement-field > div,
+.count-field > div {
   padding: 20px 0 0;
 }
-.replacement-fields .replacement-field > div > h6 {
+.replacement-fields .replacement-field > div > h6,
+.count-fields .count-field > div > h6 {
   left: 10px;
   max-width: calc(100% - 42px);
 }
@@ -386,6 +388,14 @@ label {
 .finish {
   margin-top: 16px;
 }
+/* Tabbar's padding shorthand overrides FixedLayout's safe-area padding. */
+.app-root .bottom-navigation {
+  padding-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--tg-safe-area-inset-bottom, 0px),
+    var(--tg-content-safe-area-inset-bottom, 0px)
+  );
+}
 @media (max-width: 380px) {
   main {
     padding-right: 15px;
@@ -395,48 +405,12 @@ label {
 
 /* Outlined fields sit inside a section, whose color can differ from bg_color
    in Telegram's dark, night and custom palettes. */
-.replacement-fields,
-.count-fields {
+.app-root[data-appearance='dark'] .replacement-fields,
+.app-root[data-appearance='dark'] .count-fields {
   --tgui--bg_color: var(--tgui--section_bg_color);
   --tgui--secondary_hint_color: color-mix(
     in srgb,
     var(--tgui--text_color) 75%,
     var(--tgui--section_bg_color)
   );
-}
-/* Keep the scan-only field disabled without the library's dimming overlay. */
-.replacement-field [aria-disabled='true'] {
-  opacity: 1;
-}
-.replacement-field [aria-disabled='true']::after {
-  display: none;
-}
-.replacement-field input:disabled {
-  opacity: 1;
-  -webkit-text-fill-color: currentColor;
-}
-
-/* Static, wrapping titles stay readable in two narrow columns. */
-.count-field > div {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0;
-}
-.count-field label {
-  margin-top: auto;
-}
-.count-fields .count-field > div > h6 {
-  position: static;
-  order: -1;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  color: var(--foreground);
-  font-size: var(--text-support);
-  line-height: var(--line-support);
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
