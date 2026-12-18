@@ -71,9 +71,10 @@ export function Replacement() {
         <div className="replacement-form">
           <form className="entry-form" onSubmit={addPair}>
             <div className="replacement-field">
+              <label htmlFor="bike">Номер байка</label>
               <Input
                 id="bike"
-                header="Номер байка"
+                className="replacement-input"
                 aria-label="Номер байка"
                 value={bike}
                 maxLength={6}
@@ -92,9 +93,10 @@ export function Replacement() {
             </div>
 
             <div className="replacement-field">
+              <label htmlFor="battery">Номер батареи</label>
               <Input
                 id="battery"
-                header="Номер батареи"
+                className="replacement-input"
                 aria-label="Номер батареи"
                 value={battery}
                 maxLength={128}
