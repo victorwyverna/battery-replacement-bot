@@ -317,7 +317,7 @@ label {
 .replacement-field > div {
   padding: 20px 0 0;
 }
-.replacement-field > div > h6 {
+.replacement-fields .replacement-field > div > h6 {
   left: 10px;
   max-width: calc(100% - 42px);
 }
