@@ -309,77 +309,20 @@ label {
   font-size: var(--text-support);
   line-height: var(--line-support);
 }
-.list-section {
-  margin-top: 27px;
+.replacement-list {
+  padding: 0;
 }
-.list-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  margin: 0 2px 12px;
+.replacement-form {
+  padding: 16px;
 }
-.list-title {
+.replacement-list-title {
   display: flex;
   align-items: center;
   gap: 9px;
   flex-wrap: wrap;
 }
-.list-title h2 {
-  margin: 0;
-  font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: var(--text-section-title);
-  line-height: var(--line-section-title);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.list-subtitle {
-  margin: 3px 0 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-support);
-  line-height: var(--line-support);
-}
-.pairs {
-  display: grid;
-  gap: 8px;
-}
-.pair-card {
-  display: flex;
-  min-height: 46px;
-  align-items: center;
-  gap: 10px;
-  padding: 4px;
-}
-.pair-text {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 0;
-  padding-left: 8px;
-}
-.pair-bike {
-  overflow: hidden;
-  color: #27272a;
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: var(--line-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pair-battery {
-  overflow: hidden;
-  color: var(--muted-foreground);
-  font-size: var(--text-body);
-  line-height: var(--line-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .empty {
-  display: grid;
-  min-height: 112px;
-  place-items: center;
-  padding: 20px;
-  border: 1px dashed #d4d4d8;
-  border-radius: var(--radius);
+  padding: 24px 16px;
   color: var(--muted-foreground);
   text-align: center;
 }
