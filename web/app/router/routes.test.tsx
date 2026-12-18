@@ -70,7 +70,7 @@ it('redirects home and preserves drafts, pairs and count data through navigation
       target: { value: String(index) },
     });
   }
-  fireEvent.click(screen.getByText('Завершить подсчет'));
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить подсчет' }));
   expect(window.Telegram?.WebApp?.sendData).toHaveBeenCalledWith(
     JSON.stringify({
       type: 'count-summary',
