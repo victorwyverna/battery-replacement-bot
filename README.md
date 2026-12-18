@@ -43,8 +43,7 @@
 
 Mini App использует React Router Data Mode (`createBrowserRouter` и `RouterProvider`).
 Маршруты объявлены в `web/app/router/routes.tsx`: `/` перенаправляет на
-`/replacement`, `/count` открывает подсчёт; `/replacement-2` и `/count-2`
-сохраняют прежние пустые вкладки. Неизвестный URL показывает страницу 404.
+`/replacement`, `/count` открывает подсчёт. Неизвестный URL показывает страницу 404.
 Vercel сначала обрабатывает существующие файлы и API, затем отдаёт SPA для вложенных URL.
 
 Код в `web/` организован по Feature-Sliced Design:

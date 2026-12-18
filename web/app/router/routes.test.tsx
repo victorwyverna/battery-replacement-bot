@@ -55,7 +55,7 @@ it('redirects home and preserves drafts, pairs and count data through navigation
   fireEvent.change(screen.getByLabelText('Номер байка'), {
     target: { value: 'AB123C' },
   });
-  fireEvent.click(screen.getByRole('link', { name: /^Подсчет$/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Подсчет$/ }));
   await screen.findByLabelText('Новые рабочие');
   for (const [index, label] of [
     'Новые рабочие',
@@ -114,15 +114,16 @@ it('destroys the camera and ignores stale scan callbacks after leaving replaceme
     (screen.getByLabelText('Номер батареи') as HTMLInputElement).value,
   ).toBe('');
 });
-it.each(['/replacement-2', '/count-2'])(
-  'keeps reserved route %s and active navigation',
-  (path) => {
-    open(path);
-    expect(
-      document.querySelector('[aria-current="page"]')?.getAttribute('href'),
-    ).toBe(path);
-  },
-);
+it.each([
+  ['/replacement', 'Замена'],
+  ['/count', 'Подсчет'],
+])('marks the navigation button for %s as current', (path, label) => {
+  open(path);
+  expect(
+    screen.getByRole('button', { name: label }).getAttribute('aria-current'),
+  ).toBe('page');
+  expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+});
 it('shows a recovery link for unknown URLs', async () => {
   const router = open('/missing');
   expect(screen.getByText('Страница не найдена')).toBeTruthy();
