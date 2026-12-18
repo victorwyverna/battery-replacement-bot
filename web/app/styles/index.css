@@ -307,7 +307,13 @@ label {
   padding: 0;
 }
 .replacement-form {
-  padding: 16px;
+  padding: 8px 16px 16px;
+}
+.replacement-form .entry-form {
+  gap: 8px;
+}
+.replacement-form .actions {
+  margin-top: 16px;
 }
 /* Scope the library's outlined inputs to this form without adding a layout box. */
 .replacement-fields {
@@ -317,7 +323,7 @@ label {
 .replacement-field > div {
   padding: 20px 0 0;
 }
-.replacement-field > div > h6 {
+.replacement-fields .replacement-field > div > h6 {
   left: 10px;
   max-width: calc(100% - 42px);
 }
