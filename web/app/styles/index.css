@@ -313,6 +313,18 @@ label {
 .replacement-fields {
   display: contents;
 }
+/* The form supplies the outer inset; keep only room for the floating title. */
+.replacement-field > div {
+  padding: 20px 0 0;
+}
+.replacement-field > div > h6 {
+  left: 10px;
+  max-width: calc(100% - 42px);
+}
+/* Telegram UI draws focus on the surrounding label, not on the input. */
+.replacement-field input:focus-visible {
+  outline: none;
+}
 .replacement-list-title {
   display: flex;
   align-items: center;
