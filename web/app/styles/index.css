@@ -307,7 +307,10 @@ label {
   padding: 0;
 }
 .replacement-form {
-  padding: 16px;
+  padding: 8px 16px 16px;
+}
+.replacement-form .entry-form {
+  gap: 8px;
 }
 /* Scope the library's outlined inputs to this form without adding a layout box. */
 .replacement-fields {
