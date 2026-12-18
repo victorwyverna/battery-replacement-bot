@@ -122,8 +122,37 @@ label { color: #3f3f46; font-size: var(--text-support); line-height: var(--line-
   background: var(--tgui--section_bg_color);
 }
 .replacement-two-form { display: grid; gap: 16px; padding: 16px; }
-.replacement-two-field { display: grid; gap: 8px; min-width: 0; }
-.replacement-two-field > span { font-size: 14px; line-height: 20px; color: var(--tgui--hint_color); }
+.replacement-two-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px 12px;
+  border: 2px solid var(--tgui--outline);
+  border-radius: 16px;
+  color: var(--tgui--secondary_hint_color);
+  transition: border-color .15s;
+}
+.replacement-two-field legend { padding: 0 6px; margin-left: -6px; }
+.replacement-two-field label { color: inherit; font-size: 14px; line-height: 20px; font-weight: 600; }
+.replacement-two-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tgui--text_color);
+  font: inherit;
+  font-size: 17px;
+  line-height: 24px;
+  caret-color: var(--tgui--link_color);
+}
+.replacement-two-field input::placeholder { color: var(--tgui--secondary_hint_color); opacity: 1; }
+.replacement-two-field:focus-within { border-color: var(--tgui--link_color); color: var(--tgui--link_color); }
+.replacement-two-field:has(input[aria-invalid='true']) { border-color: var(--tgui--destructive_text_color); color: var(--tgui--destructive_text_color); }
+.replacement-two-field:has(input:disabled) { opacity: .5; }
 .replacement-two-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .replacement-two-placeholder { justify-content: center; }
 .telegram-page .bottom-nav {
