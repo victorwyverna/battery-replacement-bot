@@ -320,7 +320,6 @@ label {
   line-height: var(--line-support);
 }
 .finish {
-  width: 100%;
   margin-top: 16px;
 }
 /* Tabbar's padding shorthand overrides FixedLayout's safe-area padding. */

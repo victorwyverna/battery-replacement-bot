@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { Badge, Cell, List, Section } from '@telegram-apps/telegram-ui';
+import {
+  Badge,
+  Button as TelegramButton,
+  Cell,
+  List,
+  Section,
+} from '@telegram-apps/telegram-ui';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
 import { Button, Input } from '../../../shared/ui';
@@ -188,9 +194,16 @@ export function Replacement() {
         )}
       </Section>
 
-      <Button className="finish" disabled={!pairs.length} onClick={finish}>
+      <TelegramButton
+        className="finish"
+        mode="filled"
+        size="l"
+        stretched
+        disabled={!pairs.length}
+        onClick={finish}
+      >
         Завершить замену
-      </Button>
+      </TelegramButton>
     </List>
   );
 }
