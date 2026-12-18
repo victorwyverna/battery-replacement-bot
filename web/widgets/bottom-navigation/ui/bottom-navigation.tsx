@@ -1,13 +1,9 @@
 import { Tabbar } from '@telegram-apps/telegram-ui';
 import { useLocation, useNavigate } from 'react-router';
-import { useScreenKeyboard } from '../model/use-screen-keyboard';
 
 export function BottomNavigation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const isKeyboardOpen = useScreenKeyboard();
-
-  if (isKeyboardOpen) return null;
 
   return (
     <Tabbar
