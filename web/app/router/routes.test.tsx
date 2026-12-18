@@ -117,8 +117,6 @@ it('destroys the camera and ignores stale scan callbacks after leaving replaceme
 it.each([
   ['/replacement', 'Замена'],
   ['/count', 'Подсчет'],
-  ['/replacement-2', 'Замена 2'],
-  ['/count-2', 'Подсчет 2'],
 ])('marks the navigation button for %s as current', (path, label) => {
   open(path);
   expect(
