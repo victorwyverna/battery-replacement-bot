@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
-import {
-  Badge,
-  Button as TelegramButton,
-  Cell,
-  List,
-  Section,
-} from '@telegram-apps/telegram-ui';
+import { Badge, Button, Cell, List, Section } from '@telegram-apps/telegram-ui';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
-import { Button, Input } from '../../../shared/ui';
+import { Input } from '../../../shared/ui';
 import { useQrScanner } from '../../../shared/lib/qr-scanner';
 
 const maxPairs = 30;
@@ -110,13 +104,18 @@ export function Replacement() {
 
             <div className="actions">
               <Button
-                variant="secondary"
+                mode="gray"
+                size="m"
+                stretched
                 type="button"
                 onClick={() => (scanning ? void stopScan() : void startScan())}
               >
                 {scanning ? 'Остановить' : 'Сканировать'}
               </Button>
               <Button
+                mode="filled"
+                size="m"
+                stretched
                 type="submit"
                 disabled={!battery.trim() || pairs.length >= maxPairs}
               >
@@ -153,9 +152,9 @@ export function Replacement() {
               multiline
               after={
                 <Button
-                  className="remove-button"
-                  variant="ghost"
-                  size="icon"
+                  className="replacement-remove-button"
+                  mode="plain"
+                  size="m"
                   type="button"
                   aria-label={`Удалить пару ${index + 1}`}
                   title="Удалить"
@@ -194,16 +193,16 @@ export function Replacement() {
         )}
       </Section>
 
-      <TelegramButton
+      <Button
         className="finish"
         mode="filled"
-        size="l"
+        size="m"
         stretched
         disabled={!pairs.length}
         onClick={finish}
       >
         Завершить замену
-      </TelegramButton>
+      </Button>
     </List>
   );
 }

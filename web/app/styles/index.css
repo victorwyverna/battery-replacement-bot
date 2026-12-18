@@ -297,6 +297,16 @@ label {
   font-size: var(--text-support);
   line-height: var(--line-support);
 }
+.replacement-remove-button {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.replacement-remove-button svg {
+  width: 18px;
+  height: 18px;
+}
 .replacement-list {
   padding: 0;
 }

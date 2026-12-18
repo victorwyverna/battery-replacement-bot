@@ -51,7 +51,7 @@ it('redirects home and preserves drafts, pairs and count data through navigation
   });
   fireEvent.click(screen.getByText('Сканировать'));
   await act(async () => camera.decode?.({ data: 'battery-1' }));
-  fireEvent.click(screen.getByText('Добавить пару'));
+  fireEvent.click(screen.getByRole('button', { name: 'Добавить пару' }));
   fireEvent.change(screen.getByLabelText('Номер байка'), {
     target: { value: 'AB123C' },
   });
