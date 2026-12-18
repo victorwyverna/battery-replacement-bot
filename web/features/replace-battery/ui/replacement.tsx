@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  AppRoot,
   Badge,
   Button,
   Cell,
@@ -17,6 +18,7 @@ const bikeNumberPattern = /^[A-Z]{2}[0-9]{3}[A-Z]$/;
 
 export function Replacement() {
   const { pairs, setPairs, battery, setBattery, bike, setBike } = useSession();
+  const fieldsRoot = useRef<HTMLDivElement>(null);
   const [error, setError] = useState('');
   const [bikeFormatError, setBikeFormatError] = useState(false);
   const { scanning, video, reader, startScan, stopScan } = useQrScanner(
@@ -70,40 +72,45 @@ export function Replacement() {
       >
         <div className="replacement-form">
           <form className="entry-form" onSubmit={addPair}>
-            <div className="replacement-field">
-              <label htmlFor="bike">Номер байка</label>
-              <Input
-                id="bike"
-                className="replacement-input"
-                aria-label="Номер байка"
-                value={bike}
-                maxLength={6}
-                status={bikeFormatError ? 'error' : undefined}
-                aria-invalid={bikeFormatError}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setBike(value);
-                  if (bikeFormatError && bikeNumberPattern.test(value)) {
-                    setBikeFormatError(false);
-                    setError('');
-                  }
-                }}
-                placeholder="Например, YX341T"
-              />
-            </div>
+            <AppRoot
+              platform="base"
+              appearance="light"
+              portalContainer={fieldsRoot}
+              className="replacement-fields"
+            >
+              <div className="replacement-field">
+                <Input
+                  id="bike"
+                  header="Номер байка"
+                  aria-label="Номер байка"
+                  value={bike}
+                  maxLength={6}
+                  status={bikeFormatError ? 'error' : undefined}
+                  aria-invalid={bikeFormatError}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setBike(value);
+                    if (bikeFormatError && bikeNumberPattern.test(value)) {
+                      setBikeFormatError(false);
+                      setError('');
+                    }
+                  }}
+                  placeholder="Например, YX341T"
+                />
+              </div>
 
-            <div className="replacement-field">
-              <label htmlFor="battery">Номер батареи</label>
-              <Input
-                id="battery"
-                className="replacement-input"
-                aria-label="Номер батареи"
-                value={battery}
-                maxLength={128}
-                disabled
-                placeholder="Отсканируйте QR-код на батарее"
-              />
-            </div>
+              <div className="replacement-field">
+                <Input
+                  id="battery"
+                  header="Номер батареи"
+                  aria-label="Номер батареи"
+                  value={battery}
+                  maxLength={128}
+                  disabled
+                  placeholder="Отсканируйте QR-код на батарее"
+                />
+              </div>
+            </AppRoot>
 
             <div
               ref={reader}
