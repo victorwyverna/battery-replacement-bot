@@ -276,3 +276,78 @@ it.each(['light', 'dark'] as const)(
     }
   },
 );
+
+it.each(['/replacement', '/count'])(
+  'keeps form colors in sync when the system theme changes on %s',
+  (path) => {
+    const media = {
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    const originalTelegram = window.Telegram;
+    const originalMatchMedia = window.matchMedia;
+    window.Telegram = undefined;
+    window.matchMedia = vi.fn(() => media as unknown as MediaQueryList);
+    try {
+      open(path);
+      const root = document.querySelector('.app-root')!;
+      const fields = document.querySelector(
+        '.replacement-fields, .count-fields',
+      )!;
+      for (const matches of [true, false, true]) {
+        act(() => {
+          media.matches = matches;
+          for (const [, listener] of media.addEventListener.mock.calls)
+            listener();
+        });
+        for (const name of root.classList) {
+          if (name !== 'app-root')
+            expect(fields.classList.contains(name)).toBe(true);
+        }
+        expect(fields.classList.length).toBe(root.classList.length);
+      }
+    } finally {
+      cleanup();
+      window.Telegram = originalTelegram;
+      window.matchMedia = originalMatchMedia;
+    }
+  },
+);
+
+it.each(['/replacement', '/count'])(
+  'preserves fields through repeated Telegram theme changes on %s',
+  (path) => {
+    const telegram = window.Telegram!.WebApp!;
+    telegram.colorScheme = 'light';
+    open(path);
+    const name = path === '/count' ? 'Новые рабочие' : 'Номер байка';
+    const value = path === '/count' ? '12' : 'YX341T';
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+    // Dark and night both report dark; themeChanged still fires between them.
+    for (const appearance of ['dark', 'dark', 'light', 'dark'] as const) {
+      act(() => {
+        telegram.colorScheme = appearance;
+        for (const [, listener] of vi.mocked(telegram.onEvent!).mock.calls)
+          listener();
+      });
+      const root = document.querySelector('.app-root')!;
+      const fields = document.querySelector(
+        '.replacement-fields, .count-fields',
+      )!;
+      expect(root.getAttribute('data-appearance')).toBe(appearance);
+      for (const name of root.classList) {
+        if (name !== 'app-root')
+          expect(fields.classList.contains(name)).toBe(true);
+      }
+      expect((screen.getByLabelText(name) as HTMLInputElement).value).toBe(
+        value,
+      );
+      if (path === '/replacement') {
+        expect(
+          (screen.getByLabelText('Номер батареи') as HTMLInputElement).disabled,
+        ).toBe(true);
+      }
+    }
+  },
+);
