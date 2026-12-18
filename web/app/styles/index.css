@@ -144,11 +144,6 @@ h1 {
   display: grid;
   gap: 7px;
 }
-.count-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px 10px;
-}
 label {
   color: #3f3f46;
   font-size: var(--text-support);
@@ -317,10 +312,12 @@ label {
 .app-icon-bin {
   --app-icon: url('../../assets/bin_24.svg');
 }
-.replacement-list {
+.replacement-list,
+.count-list {
   padding: 0;
 }
-.replacement-form {
+.replacement-form,
+.count-form {
   padding: 8px 16px 16px;
 }
 .replacement-form .entry-form {
@@ -333,16 +330,27 @@ label {
 .replacement-fields {
   display: contents;
 }
+.count-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.count-field {
+  min-width: 0;
+}
 /* The form supplies the outer inset; keep only room for the floating title. */
-.replacement-field > div {
+.replacement-field > div,
+.count-field > div {
   padding: 20px 0 0;
 }
-.replacement-fields .replacement-field > div > h6 {
+.replacement-fields .replacement-field > div > h6,
+.count-fields .count-field > div > h6 {
   left: 10px;
   max-width: calc(100% - 42px);
 }
 /* Telegram UI draws focus on the surrounding label, not on the input. */
-.replacement-field input:focus-visible {
+.replacement-field input:focus-visible,
+.count-field input:focus-visible {
   outline: none;
 }
 .replacement-list-title {
