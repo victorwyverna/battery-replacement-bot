@@ -309,9 +309,10 @@ label {
 .replacement-form {
   padding: 16px;
 }
-/* Input's outer FormInput adds side padding around the field itself. */
+/* Remove FormInput's outer side and bottom spacing. */
 .replacement-form .replacement-field > div {
   padding-inline: 0;
+  padding-bottom: 0;
 }
 /* Keep the floating header aligned after removing the outer 22px inset. */
 .replacement-form .replacement-field > div > label + * {
