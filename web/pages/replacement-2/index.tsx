@@ -1,4 +1,4 @@
-import { AppRoot, Placeholder, Section } from '@telegram-apps/telegram-ui';
+import { AppRoot, Button, Input, Placeholder, Section } from '@telegram-apps/telegram-ui';
 
 export function ReplacementTwoPage() {
   return <AppRoot platform="ios" className="replacement-two">
@@ -6,7 +6,32 @@ export function ReplacementTwoPage() {
       aria-label="Замена"
       header={<h2 className="replacement-two-heading">Замена</h2>}
     >
-      <div className="replacement-two-empty" />
+      <div className="replacement-two-form">
+        <div className="replacement-two-field">
+          <span id="replacement-two-bike-label">Номер байка</span>
+          <Input
+            aria-labelledby="replacement-two-bike-label"
+            name="bike"
+            placeholder="Например, YX341T"
+            maxLength={6}
+            autoComplete="off"
+          />
+        </div>
+        <div className="replacement-two-field">
+          <span id="replacement-two-battery-label">Номер батареи</span>
+          <Input
+            aria-labelledby="replacement-two-battery-label"
+            name="battery"
+            placeholder="Номер батареи"
+            maxLength={128}
+            autoComplete="off"
+          />
+        </div>
+        <div className="replacement-two-actions">
+          <Button type="button" mode="bezeled" size="m" stretched>Сканировать</Button>
+          <Button type="button" size="m" stretched>Добавить пару</Button>
+        </div>
+      </div>
     </Section>
     <Section aria-label="Мои замены" header="Мои замены">
       <Placeholder
