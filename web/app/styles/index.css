@@ -61,7 +61,7 @@ main {
   max-width: 560px;
   min-height: 100vh;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 32px) 20px
+  padding: env(safe-area-inset-top) 20px
     calc(env(safe-area-inset-bottom) + 104px);
 }
 .topbar {
