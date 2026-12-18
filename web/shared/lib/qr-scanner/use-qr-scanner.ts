@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import QrScanner from 'qr-scanner';
 
-export function useQrScanner(onScan: (value: string) => void, onError: (value: string) => void) {
+export function useQrScanner(
+  onScan: (value: string) => void,
+  onError: (value: string) => void,
+) {
   const [scanning, setScanning] = useState(false);
   const video = useRef<HTMLVideoElement | null>(null);
   const reader = useRef<HTMLDivElement | null>(null);
@@ -17,7 +20,8 @@ export function useQrScanner(onScan: (value: string) => void, onError: (value: s
   }, []);
 
   useEffect(() => {
-    if (scanning) reader.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (scanning)
+      reader.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [scanning]);
 
   function stopScan() {
@@ -52,7 +56,9 @@ export function useQrScanner(onScan: (value: string) => void, onError: (value: s
           const width = Math.floor(element.videoWidth * 0.9);
           const height = Math.floor(element.videoHeight * 0.9);
           const downScaledWidth = Math.min(width, 800);
-          const downScaledHeight = Math.round(downScaledWidth * height / width);
+          const downScaledHeight = Math.round(
+            (downScaledWidth * height) / width,
+          );
           return {
             x: Math.floor((element.videoWidth - width) / 2),
             y: Math.floor((element.videoHeight - height) / 2),
@@ -74,10 +80,14 @@ export function useQrScanner(onScan: (value: string) => void, onError: (value: s
       await qr.start();
       // Use optical camera zoom when the device exposes it. Unsupported cameras
       // keep scanning at their default zoom.
-      const track = (videoElement.srcObject as MediaStream | null)?.getVideoTracks()[0];
+      const track = (
+        videoElement.srcObject as MediaStream | null
+      )?.getVideoTracks()[0];
       if (track) {
         try {
-          await track.applyConstraints({ advanced: [{ zoom: 3 } as MediaTrackConstraintSet] });
+          await track.applyConstraints({
+            advanced: [{ zoom: 3 } as MediaTrackConstraintSet],
+          });
         } catch {
           // Zoom is optional and is not supported by every browser or camera.
         }
@@ -87,7 +97,9 @@ export function useQrScanner(onScan: (value: string) => void, onError: (value: s
       if (scanner.current === qr) scanner.current = null;
       if (generation === scanGeneration.current) {
         setScanning(false);
-        onError('Не удалось открыть камеру. Разрешите доступ и отсканируйте QR-код на батарее.');
+        onError(
+          'Не удалось открыть камеру. Разрешите доступ и отсканируйте QR-код на батарее.',
+        );
       }
     }
   }

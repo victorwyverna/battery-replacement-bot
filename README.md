@@ -33,7 +33,7 @@
      --data-urlencode 'allowed_updates=["message"]'
    ```
 
-5. Проверьте адрес webhook командой `curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo"`, затем откройте бота в Telegram, отправьте `/start` и проверьте отправку итогового списка замен.
+6. Проверьте адрес webhook командой `curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo"`, затем откройте бота в Telegram, отправьте `/start` и проверьте отправку итогового списка замен.
 
 Локальная разработка остаётся на long polling: `npm run dev`. Telegram не принимает long polling и webhook одновременно. Для локального запуска при активном webhook удалите его командой `curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook"`. Пока webhook удалён, production-бот не получает обновления; после локальной проверки снова выполните команду `setWebhook` выше.
 
@@ -61,4 +61,15 @@ Vercel сначала обрабатывает существующие файл
 форм, перезагрузка страницы сбрасывает их. При уходе со страницы замены сканер
 уничтожается и освобождает камеру. Серверные `src/` и `api/` остаются отдельно.
 
-Проверки: `npm run build` и `npm test`.
+## Проверки и форматирование
+
+- `npm run lint` — ESLint: TypeScript, React Hooks и ошибки в коде.
+- `npm run lint:fix` — автоматическое исправление поддерживаемых правил ESLint.
+- `npm run format` — форматирование проекта через Prettier.
+- `npm run format:check` — проверка форматирования без изменения файлов.
+- `npm run build` — проверка типов и production-сборка.
+- `npm test` — тесты.
+
+Перед коммитом запускайте `npm run lint` и `npm run format:check`.
+Настройки находятся в `eslint.config.js` и `.prettierrc.json`;
+правила форматирования ESLint отключены через `eslint-config-prettier`.

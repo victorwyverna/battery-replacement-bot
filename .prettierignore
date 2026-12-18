@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.vercel/
+package-lock.json
+.env
+.env.*
+!.env.example

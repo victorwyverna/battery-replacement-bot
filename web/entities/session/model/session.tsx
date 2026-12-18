@@ -6,12 +6,27 @@ function useSessionState() {
   const [battery, setBattery] = useState('');
   const [bike, setBike] = useState('');
   const [counts, setCounts] = useState(['', '', '', '']);
-  return { pairs, setPairs, battery, setBattery, bike, setBike, counts, setCounts };
+  return {
+    pairs,
+    setPairs,
+    battery,
+    setBattery,
+    bike,
+    setBike,
+    counts,
+    setCounts,
+  };
 }
-const SessionContext = createContext<ReturnType<typeof useSessionState> | null>(null);
+const SessionContext = createContext<ReturnType<typeof useSessionState> | null>(
+  null,
+);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const session = useSessionState();
-  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={session}>
+      {children}
+    </SessionContext.Provider>
+  );
 }
 export function useSession() {
   const session = useContext(SessionContext);
