@@ -406,14 +406,3 @@ label {
     var(--tgui--section_bg_color)
   );
 }
-/* Keep the scan-only field disabled without the library's dimming overlay. */
-.replacement-field [aria-disabled='true'] {
-  opacity: 1;
-}
-.replacement-field [aria-disabled='true']::after {
-  display: none;
-}
-.replacement-field input:disabled {
-  opacity: 1;
-  -webkit-text-fill-color: currentColor;
-}
