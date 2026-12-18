@@ -9,22 +9,10 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #18181b;
-  background: #f7f7f8;
+  color-scheme: light dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --background: #f7f7f8;
-  --foreground: #18181b;
-  --card: #fff;
-  --muted: #f1f1f3;
-  --muted-foreground: #71717a;
-  --border: #e4e4e7;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --accent: #a1a1aa;
-  --accent-soft: #f1f1f3;
-  --destructive: #dc2626;
   --radius: 16px;
   --text-page-title: 24px;
   --line-page-title: 30px;
@@ -34,6 +22,28 @@
   --line-body: 24px;
   --text-support: 14px;
   --line-support: 20px;
+}
+
+/* Share Telegram UI's palette, including the host's custom theme colors. */
+.app-root {
+  --background: var(--tgui--secondary_bg_color);
+  --foreground: var(--tgui--text_color);
+  --card: var(--tgui--section_bg_color);
+  --muted: var(--tgui--tertiary_bg_color);
+  --muted-foreground: var(--tgui--hint_color);
+  --border: var(--tgui--outline);
+  --primary: var(--tgui--button_color);
+  --primary-foreground: var(--tgui--button_text_color);
+  --accent: var(--tgui--link_color);
+  --accent-soft: var(--tgui--secondary_fill);
+  --destructive: var(--tgui--destructive_text_color);
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: light;
+}
+.app-root[data-appearance='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -83,7 +93,7 @@ main {
   flex: 0 0 42px;
   border-radius: 50%;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 3px #18181b12;
 }
 .mark img {
@@ -145,7 +155,7 @@ h1 {
   gap: 7px;
 }
 label {
-  color: #3f3f46;
+  color: var(--foreground);
   font-size: var(--text-support);
   line-height: var(--line-support);
   font-weight: 600;
@@ -156,7 +166,7 @@ label {
   padding: 0 13px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--foreground);
   font-size: var(--text-body);
   line-height: var(--line-body);
@@ -174,15 +184,15 @@ label {
   -webkit-appearance: none;
 }
 .input::placeholder {
-  color: #a1a1aa;
+  color: var(--muted-foreground);
 }
 .input:focus {
-  border-color: #a1a1aa;
-  box-shadow: 0 0 0 3px #18181b0a;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
   outline: 0;
 }
 .input:disabled {
-  border-color: #d4d4d8;
+  border-color: var(--border);
   background: var(--muted);
   color: var(--muted-foreground);
   cursor: not-allowed;
@@ -226,18 +236,18 @@ label {
   color: var(--primary-foreground);
 }
 .button-default:hover:not(:disabled) {
-  background: #303036;
+  background: color-mix(in srgb, var(--primary) 85%, var(--foreground));
 }
 .button-secondary {
   background: var(--accent-soft);
   color: var(--foreground);
 }
 .button-secondary:hover:not(:disabled) {
-  background: #e4e4e7;
+  background: var(--muted);
 }
 .button-outline {
   border-color: var(--border);
-  background: #fff;
+  background: var(--card);
   color: var(--foreground);
 }
 .button-outline:hover:not(:disabled) {

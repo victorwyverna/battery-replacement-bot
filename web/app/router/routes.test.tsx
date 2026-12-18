@@ -187,3 +187,59 @@ it.each(['ios', 'base'] as const)(
     );
   },
 );
+
+it('follows Telegram appearance changes and unsubscribes on unmount', () => {
+  const telegram = window.Telegram!.WebApp!;
+  telegram.colorScheme = 'dark';
+  const onEvent = vi.fn();
+  const offEvent = vi.fn();
+  telegram.onEvent = onEvent;
+  telegram.offEvent = offEvent;
+  open('/count');
+  expect(
+    document.querySelector('.app-root')?.getAttribute('data-appearance'),
+  ).toBe('dark');
+  const [event, update] = onEvent.mock.calls[0];
+  expect(event).toBe('themeChanged');
+  act(() => {
+    telegram.colorScheme = 'light';
+    update();
+  });
+  expect(
+    document.querySelector('.app-root')?.getAttribute('data-appearance'),
+  ).toBe('light');
+  cleanup();
+  expect(offEvent).toHaveBeenCalledWith('themeChanged', update);
+});
+
+it('follows system appearance outside Telegram and removes the listener', () => {
+  const originalTelegram = window.Telegram;
+  const originalMatchMedia = window.matchMedia;
+  const media = {
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  };
+  window.Telegram = undefined;
+  window.matchMedia = vi.fn(() => media as unknown as MediaQueryList);
+  try {
+    open('/replacement');
+    expect(
+      document.querySelector('.app-root')?.getAttribute('data-appearance'),
+    ).toBe('dark');
+    const [event, update] = media.addEventListener.mock.calls[0];
+    expect(event).toBe('change');
+    act(() => {
+      media.matches = false;
+      update();
+    });
+    expect(
+      document.querySelector('.app-root')?.getAttribute('data-appearance'),
+    ).toBe('light');
+    cleanup();
+    expect(media.removeEventListener).toHaveBeenCalledWith('change', update);
+  } finally {
+    window.Telegram = originalTelegram;
+    window.matchMedia = originalMatchMedia;
+  }
+});
