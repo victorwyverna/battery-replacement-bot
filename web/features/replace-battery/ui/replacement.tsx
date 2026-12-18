@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Cell, List, Section } from '@telegram-apps/telegram-ui';
+import { Badge, Cell, List, Section } from '@telegram-apps/telegram-ui';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
-import { Badge, Button, Input } from '../../../shared/ui';
+import { Button, Input } from '../../../shared/ui';
 import { useQrScanner } from '../../../shared/lib/qr-scanner';
 
 const maxPairs = 30;
@@ -131,7 +131,7 @@ export function Replacement() {
           <Section.Header>
             <span className="replacement-list-title">
               Список замен
-              <Badge>
+              <Badge type="number" mode="gray">
                 {pairs.length} / {maxPairs}
               </Badge>
             </span>
