@@ -74,7 +74,6 @@ export function Replacement() {
           <form className="entry-form" onSubmit={addPair}>
             <AppRoot
               platform="base"
-              appearance="light"
               portalContainer={fieldsRoot}
               className="replacement-fields"
             >

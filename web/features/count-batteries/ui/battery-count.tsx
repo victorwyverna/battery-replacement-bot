@@ -36,7 +36,6 @@ export function BatteryCount() {
           <div className="count-form">
             <AppRoot
               platform="base"
-              appearance="light"
               portalContainer={fieldsRoot}
               className="count-fields"
             >

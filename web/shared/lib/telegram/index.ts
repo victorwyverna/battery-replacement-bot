@@ -2,6 +2,9 @@ declare global {
   interface Window {
     Telegram?: {
       WebApp?: {
+        colorScheme?: 'light' | 'dark';
+        onEvent?: (event: 'themeChanged', callback: () => void) => void;
+        offEvent?: (event: 'themeChanged', callback: () => void) => void;
         ready: () => void;
         expand: () => void;
         sendData: (data: string) => void;
