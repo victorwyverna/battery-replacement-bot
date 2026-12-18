@@ -59,8 +59,8 @@ export function Replacement() {
   return (
     <List className="replacement-list">
       <Section
-        header="Добавить замену"
-        footer="Укажите байк и батарею, которую выдали"
+        header="Замена батарей"
+        footer="Укажите номер байка курьера, отсканируйте QR-код батареи, которую выдали, а затем добавьте пару"
       >
         <div className="replacement-form">
           <form className="entry-form" onSubmit={addPair}>
