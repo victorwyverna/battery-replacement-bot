@@ -8,8 +8,14 @@ import { initializeTelegram } from '../shared/lib/telegram';
 
 export function AppLayout() {
   useEffect(initializeTelegram, []);
-  return <SessionProvider>
-    <main><Outlet /><BottomNavigation /></main>
-    <Analytics /><SpeedInsights />
-  </SessionProvider>;
+  return (
+    <SessionProvider>
+      <main>
+        <Outlet />
+        <BottomNavigation />
+      </main>
+      <Analytics />
+      <SpeedInsights />
+    </SessionProvider>
+  );
 }

@@ -7,6 +7,16 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: 'default' | 'icon';
 };
 
-export function Button({ className = '', variant = 'default', size = 'default', ...props }: ButtonProps) {
-  return <button className={`button button-${variant} button-${size} ${className}`.trim()} {...props} />;
+export function Button({
+  className = '',
+  variant = 'default',
+  size = 'default',
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      className={`button button-${variant} button-${size} ${className}`.trim()}
+      {...props}
+    />
+  );
 }

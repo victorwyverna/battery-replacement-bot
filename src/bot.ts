@@ -24,7 +24,9 @@ const timestampFormatter = new Intl.DateTimeFormat('ru-RU', {
 
 function formatTimestamp(date: Date) {
   const parts = Object.fromEntries(
-    timestampFormatter.formatToParts(date).map(({ type, value }) => [type, value]),
+    timestampFormatter
+      .formatToParts(date)
+      .map(({ type, value }) => [type, value]),
   );
   return `Дата: ${parts.day}.${parts.month}.${parts.year}\nВремя: ${parts.hour}:${parts.minute}`;
 }
@@ -40,14 +42,15 @@ function miniAppKeyboard() {
 
 bot.command('start', async (ctx) => {
   if (ctx.chat.type !== 'private') {
-    await ctx.reply('Откройте бота в личном чате, чтобы начать замену батарей.');
+    await ctx.reply(
+      'Откройте бота в личном чате, чтобы начать замену батарей.',
+    );
     return;
   }
 
-  await ctx.reply(
-    'Нажмите кнопку, чтобы открыть приложение и начать работу.',
-    { reply_markup: miniAppKeyboard() },
-  );
+  await ctx.reply('Нажмите кнопку, чтобы открыть приложение и начать работу.', {
+    reply_markup: miniAppKeyboard(),
+  });
 });
 
 bot.on('message:web_app_data', async (ctx) => {
@@ -56,7 +59,12 @@ bot.on('message:web_app_data', async (ctx) => {
     if (raw.length > maxMessageLength) throw new Error('Summary is too large');
 
     const data: unknown = JSON.parse(raw);
-    if (data && typeof data === 'object' && 'type' in data && data.type === 'count-summary') {
+    if (
+      data &&
+      typeof data === 'object' &&
+      'type' in data &&
+      data.type === 'count-summary'
+    ) {
       const summary = data as Record<string, unknown>;
       const fields = [
         ['Новые рабочие', 'newWorking'],
@@ -66,7 +74,11 @@ bot.on('message:web_app_data', async (ctx) => {
       ] as const;
       const values = fields.map(([, key]) => {
         const value = summary[key];
-        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+        if (
+          typeof value !== 'number' ||
+          !Number.isSafeInteger(value) ||
+          value < 0
+        ) {
           throw new Error('Invalid battery count');
         }
         return value;
@@ -79,29 +91,50 @@ bot.on('message:web_app_data', async (ctx) => {
         formatTimestamp(new Date()),
       ].join('\n');
       await ctx.reply(report);
-      await ctx.reply('Передайте информацию о подсчете диспетчеру.', { reply_markup: miniAppKeyboard() });
+      await ctx.reply('Передайте информацию о подсчете диспетчеру.', {
+        reply_markup: miniAppKeyboard(),
+      });
       return;
     }
 
-    if (!data || typeof data !== 'object' || !('type' in data) || data.type !== 'replacement-summary' || !('pairs' in data)) {
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('type' in data) ||
+      data.type !== 'replacement-summary' ||
+      !('pairs' in data)
+    ) {
       throw new Error('Invalid summary');
     }
 
     const pairs = data.pairs;
-    if (!Array.isArray(pairs) || pairs.length === 0 || pairs.length > maxPairs) {
+    if (
+      !Array.isArray(pairs) ||
+      pairs.length === 0 ||
+      pairs.length > maxPairs
+    ) {
       throw new Error('Invalid pair count');
     }
 
     const validPairs = pairs.map((pair: unknown) => {
-      if (!pair || typeof pair !== 'object' || !('battery' in pair) || !('bike' in pair)) {
+      if (
+        !pair ||
+        typeof pair !== 'object' ||
+        !('battery' in pair) ||
+        !('bike' in pair)
+      ) {
         throw new Error('Invalid pair');
       }
 
       const battery = pair.battery;
       const bike = pair.bike;
       if (
-        typeof battery !== 'string' || typeof bike !== 'string' ||
-        !battery.trim() || !bike.trim() || battery.length > 128 || bike.length > 128
+        typeof battery !== 'string' ||
+        typeof bike !== 'string' ||
+        !battery.trim() ||
+        !bike.trim() ||
+        battery.length > 128 ||
+        bike.length > 128
       ) {
         throw new Error('Invalid pair values');
       }
@@ -117,21 +150,34 @@ bot.on('message:web_app_data', async (ctx) => {
 
       const bikeOffset = report.length;
       report += pair.bike;
-      entities.push({ type: 'code', offset: bikeOffset, length: pair.bike.length });
+      entities.push({
+        type: 'code',
+        offset: bikeOffset,
+        length: pair.bike.length,
+      });
 
       report += ' – ';
       const batteryOffset = report.length;
       report += pair.battery;
-      entities.push({ type: 'code', offset: batteryOffset, length: pair.battery.length });
+      entities.push({
+        type: 'code',
+        offset: batteryOffset,
+        length: pair.battery.length,
+      });
     });
     report += `\n\n${formatTimestamp(new Date())}`;
-    if (report.length > maxMessageLength) throw new Error('Formatted summary is too large');
+    if (report.length > maxMessageLength)
+      throw new Error('Formatted summary is too large');
 
     await ctx.reply(report, { entities });
-    await ctx.reply('Передайте информацию о замене диспетчеру.', { reply_markup: miniAppKeyboard() });
+    await ctx.reply('Передайте информацию о замене диспетчеру.', {
+      reply_markup: miniAppKeyboard(),
+    });
   } catch (error) {
     console.error('Could not process Mini App summary:', error);
-    await ctx.reply('Не удалось принять список. Откройте приложение через /start и попробуйте снова.');
+    await ctx.reply(
+      'Не удалось принять список. Откройте приложение через /start и попробуйте снова.',
+    );
   }
 });
 

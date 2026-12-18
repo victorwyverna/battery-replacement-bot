@@ -16,6 +16,7 @@ export function initializeTelegram() {
 }
 export function sendTelegramData(data: string): string | undefined {
   const telegram = window.Telegram?.WebApp;
-  if (!telegram) return 'Откройте страницу через Telegram, чтобы отправить итог в чат.';
+  if (!telegram)
+    return 'Откройте страницу через Telegram, чтобы отправить итог в чат.';
   telegram.sendData(data);
 }

@@ -4,4 +4,6 @@ import { routes } from './router/routes';
 import './styles/index.css';
 
 const router = createBrowserRouter(routes);
-export function App() { return <RouterProvider router={router} />; }
+export function App() {
+  return <RouterProvider router={router} />;
+}
