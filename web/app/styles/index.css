@@ -312,6 +312,9 @@ label {
 .replacement-form .entry-form {
   gap: 8px;
 }
+.replacement-form .actions {
+  margin-top: 0;
+}
 /* Scope the library's outlined inputs to this form without adding a layout box. */
 .replacement-fields {
   display: contents;
