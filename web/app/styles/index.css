@@ -309,15 +309,24 @@ label {
 .replacement-form {
   padding: 16px;
 }
-/* Remove FormInput's outer side and bottom spacing. */
+.replacement-field {
+  display: grid;
+  gap: 7px;
+}
+/* FormInput adds outer spacing on the base platform. */
 .replacement-form .replacement-field > div {
   padding-inline: 0;
   padding-bottom: 0;
 }
-/* Keep the floating header aligned after removing the outer 22px inset. */
-.replacement-form .replacement-field > div > label + * {
-  left: 10px;
-  max-width: calc(100% - 42px);
+/* iOS FormInput has no outline; keep a visible border on both platforms. */
+.replacement-form .replacement-input {
+  border: 1px solid var(--border);
+}
+.replacement-form .replacement-input:focus-within {
+  border-color: var(--tgui--link_color);
+}
+.replacement-form .replacement-input:has(input[aria-invalid='true']) {
+  border-color: var(--tgui--destructive_text_color);
 }
 .replacement-list-title {
   display: flex;

@@ -10,6 +10,9 @@ import {
 } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes';
+import { AppRoot } from '@telegram-apps/telegram-ui';
+import { SessionProvider } from '../../entities/session';
+import { Replacement } from '../../features/replace-battery/ui/replacement';
 
 const camera = vi.hoisted(() => ({
   destroy: vi.fn(),
@@ -132,3 +135,19 @@ it('shows a recovery link for unknown URLs', async () => {
     expect(router.state.location.pathname).toBe('/replacement'),
   );
 });
+
+it.each(['ios', 'base'] as const)(
+  'keeps replacement field labels visible on %s',
+  (platform) => {
+    render(
+      <AppRoot platform={platform} appearance="light">
+        <SessionProvider>
+          <Replacement />
+        </SessionProvider>
+      </AppRoot>,
+    );
+    for (const name of ['Номер байка', 'Номер батареи']) {
+      expect(screen.getByText(name)).toBeTruthy();
+    }
+  },
+);
