@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
-import { Badge, Button, Cell, List, Section } from '@telegram-apps/telegram-ui';
+import {
+  Badge,
+  Button,
+  Cell,
+  Input,
+  List,
+  Section,
+} from '@telegram-apps/telegram-ui';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
-import { Input } from '../../../shared/ui';
 import { useQrScanner } from '../../../shared/lib/qr-scanner';
 
 const maxPairs = 30;
@@ -70,7 +76,7 @@ export function Replacement() {
                 id="bike"
                 value={bike}
                 maxLength={6}
-                className={bikeFormatError ? 'input-invalid' : ''}
+                status={bikeFormatError ? 'error' : undefined}
                 aria-invalid={bikeFormatError}
                 onChange={(event) => {
                   const value = event.target.value;

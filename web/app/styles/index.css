@@ -186,10 +186,6 @@ label {
   box-shadow: 0 0 0 3px #18181b0a;
   outline: 0;
 }
-.input.input-invalid {
-  border-color: var(--destructive);
-  box-shadow: 0 0 0 1px var(--destructive);
-}
 .input:disabled {
   border-color: #d4d4d8;
   background: var(--muted);
