@@ -6,8 +6,6 @@ function useSessionState() {
   const [battery, setBattery] = useState('');
   const [bike, setBike] = useState('');
   const [counts, setCounts] = useState(['', '', '', '']);
-  const [recordedBikes, setRecordedBikes] = useState<string[]>([]);
-  const [bikeDraft, setBikeDraft] = useState('');
   return {
     pairs,
     setPairs,
@@ -17,10 +15,6 @@ function useSessionState() {
     setBike,
     counts,
     setCounts,
-    recordedBikes,
-    setRecordedBikes,
-    bikeDraft,
-    setBikeDraft,
   };
 }
 const SessionContext = createContext<ReturnType<typeof useSessionState> | null>(

@@ -137,9 +137,6 @@ h1 {
 .app-icon-actions {
   --app-icon: url('../../assets/actions_24.svg');
 }
-.app-icon-bike {
-  --app-icon: url('../../assets/bike_24.svg');
-}
 .app-icon-bin {
   --app-icon: url('../../assets/bin_24.svg');
 }

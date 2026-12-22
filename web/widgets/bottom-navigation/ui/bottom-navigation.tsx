@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from 'react-router';
 const sections = [
   { path: '/replacement', label: 'Замена', icon: 'app-icon-power' },
   { path: '/count', label: 'Подсчет', icon: 'app-icon-actions' },
-  { path: '/bikes', label: 'Байки', icon: 'app-icon-bike' },
 ];
 
 export function BottomNavigation() {
