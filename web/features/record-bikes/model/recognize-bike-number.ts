@@ -6,7 +6,7 @@ import englishModel from '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.
 function findBikeNumber(text: string) {
   const matches = text
     .toUpperCase()
-    .matchAll(/\b([A-Z]{2})[ \t]*([0-9O]\s*[0-9O]\s*[0-9O])[ \t]*([A-Z])\b/g);
+    .matchAll(/\b([A-Z]{2})\s*([0-9O]\s*[0-9O]\s*[0-9O])\s*([A-Z])\b/g);
   const numbers = new Set<string>();
   for (const [, prefix, digits, suffix] of matches) {
     if (/\d/.test(digits)) {
@@ -70,7 +70,9 @@ async function readBikeNumber(
   const number = findBikeNumber(fullFrame.data.text);
   if (number) return number;
 
-  // Exclude the sides and top of the camera frame on a second pass.
+  // Read the centered plate as one block so isolated characters aren't skipped.
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+  signal.throwIfAborted();
   const center = await worker.recognize(photo, {
     rectangle: {
       left: Math.round(photo.width * 0.2),

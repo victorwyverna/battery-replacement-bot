@@ -34,7 +34,7 @@ vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }));
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }));
 vi.mock('tesseract.js', () => ({
   OEM: { LSTM_ONLY: 1 },
-  PSM: { SPARSE_TEXT: '11' },
+  PSM: { SINGLE_BLOCK: '6', SPARSE_TEXT: '11' },
   createWorker: async () => ({
     recognize: ocr.recognize,
     setParameters: vi.fn(async () => {}),
@@ -204,8 +204,11 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
   expect(screen.queryByText('Добавленные байки появятся тут')).toBeNull();
 
   const stop = vi.fn();
+  const applyConstraints = vi.fn().mockResolvedValue(undefined);
+  const track = { stop, applyConstraints };
   const stream = Object.assign(new MediaStream(), {
-    getTracks: () => [{ stop }],
+    getTracks: () => [track],
+    getVideoTracks: () => [track],
   });
   const getUserMedia = vi.fn(async () => stream);
   vi.stubGlobal(
@@ -237,9 +240,10 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
     video: { facingMode: { ideal: 'environment' } },
   });
   expect(video.srcObject).toBe(stream);
+  expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 2 }] });
   ocr.recognize
     .mockResolvedValueOnce({ data: { text: 'XBO\n\n66EE' } })
-    .mockResolvedValueOnce({ data: { text: 'XBO\n\n66E' } });
+    .mockResolvedValueOnce({ data: { text: 'XB\n\nO66E' } });
   fireEvent.click(takePhoto);
   expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
   expect(stop).toHaveBeenCalledOnce();
@@ -260,6 +264,7 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
       finishCanceledScan = resolve;
     }),
   );
+  applyConstraints.mockRejectedValueOnce(new Error('Zoom unsupported'));
   fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
   const retryPhoto = screen.getByRole<HTMLButtonElement>('button', {
     name: 'Сделать снимок',
