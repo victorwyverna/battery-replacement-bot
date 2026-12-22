@@ -1,40 +1,35 @@
-import { Tabbar } from '@telegram-apps/telegram-ui';
+import MuiBottomNavigation from '@mui/material/BottomNavigation';
+import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import { useLocation, useNavigate } from 'react-router';
+
+const sections = [
+  { path: '/replacement', label: 'Замена', icon: 'app-icon-power' },
+  { path: '/count', label: 'Подсчет', icon: 'app-icon-actions' },
+  { path: '/bikes', label: 'Байки', icon: 'app-icon-bike' },
+];
 
 export function BottomNavigation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
   return (
-    <Tabbar
+    <MuiBottomNavigation
+      component="nav"
       className="bottom-navigation"
-      role="navigation"
       aria-label="Разделы приложения"
+      showLabels
+      value={pathname}
+      onChange={(_, path: string) => void navigate(path)}
     >
-      <Tabbar.Item
-        text="Замена"
-        selected={pathname === '/replacement'}
-        aria-current={pathname === '/replacement' ? 'page' : undefined}
-        onClick={() => void navigate('/replacement')}
-      >
-        <span aria-hidden="true" className="app-icon app-icon-power" />
-      </Tabbar.Item>
-      <Tabbar.Item
-        text="Замена MUI"
-        selected={pathname === '/replacement-mui'}
-        aria-current={pathname === '/replacement-mui' ? 'page' : undefined}
-        onClick={() => void navigate('/replacement-mui')}
-      >
-        <span aria-hidden="true" className="app-icon app-icon-power" />
-      </Tabbar.Item>
-      <Tabbar.Item
-        text="Подсчет"
-        selected={pathname === '/count'}
-        aria-current={pathname === '/count' ? 'page' : undefined}
-        onClick={() => void navigate('/count')}
-      >
-        <span aria-hidden="true" className="app-icon app-icon-actions" />
-      </Tabbar.Item>
-    </Tabbar>
+      {sections.map(({ path, label, icon }) => (
+        <BottomNavigationAction
+          key={path}
+          value={path}
+          label={label}
+          icon={<span aria-hidden="true" className={`app-icon ${icon}`} />}
+          aria-current={pathname === path ? 'page' : undefined}
+        />
+      ))}
+    </MuiBottomNavigation>
   );
 }

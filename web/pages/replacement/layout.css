@@ -1,0 +1,12 @@
+.battery-page .replacement-mui-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 160px;
+}
+
+.replacement-mui-list > .empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding-block: 0;
+}

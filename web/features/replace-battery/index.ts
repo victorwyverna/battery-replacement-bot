@@ -1,1 +1,1 @@
-export { Replacement } from './ui/replacement';
+export { maxPairs, useReplacement } from './model/use-replacement';
