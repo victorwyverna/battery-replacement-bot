@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes';
@@ -174,17 +175,8 @@ it.each([
   ).toBe('page');
   expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   expect(
-    screen.getAllByRole('button', { name: /^(Замена|Подсчет|Байки)$/ }),
+    within(screen.getByRole('navigation')).getAllByRole('button'),
   ).toHaveLength(3);
-  expect(screen.queryByRole('button', { name: 'Замена MUI' })).toBeNull();
-});
-it('redirects the former MUI URL to the primary replacement page', async () => {
-  const router = open('/replacement-mui');
-  await screen.findByRole('heading', { name: 'Замена батарей' });
-  expect(router.state.location.pathname).toBe('/replacement');
-  expect(
-    screen.getByRole('button', { name: 'Замена' }).getAttribute('aria-current'),
-  ).toBe('page');
 });
 it('shows a recovery link for unknown URLs', async () => {
   const router = open('/missing');

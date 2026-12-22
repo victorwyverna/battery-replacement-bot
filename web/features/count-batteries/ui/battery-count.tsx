@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   Alert,
+  Box,
   Button,
   Paper,
   Stack,
@@ -59,11 +60,14 @@ export function BatteryCount() {
         <Typography variant="body2" className="battery-page-hint">
           Укажите количество рабочих и бракованных батарей
         </Typography>
-        <Stack
+        <Box
           id="battery-count-form"
           component="form"
-          spacing={2}
-          useFlexGap
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 2,
+          }}
           onSubmit={finishCount}
         >
           {labels.map((label, index) => (
@@ -93,7 +97,7 @@ export function BatteryCount() {
               }}
             />
           ))}
-        </Stack>
+        </Box>
       </Paper>
     </BatteryPageLayout>
   );

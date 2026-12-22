@@ -72,7 +72,7 @@ main:has(> .battery-page) {
 }
 
 .battery-page .MuiButton-root {
-  min-height: 44px;
+  height: 40px;
   text-transform: none;
 }
 

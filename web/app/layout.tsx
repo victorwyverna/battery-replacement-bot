@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
-import { AppRoot } from '@telegram-apps/telegram-ui';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { SessionProvider } from '../entities/session';
@@ -13,16 +12,12 @@ export function AppLayout() {
   useEffect(initializeTelegram, []);
   return (
     <SessionProvider>
-      <AppRoot
-        className="app-root"
-        appearance={appearance}
-        data-appearance={appearance}
-      >
+      <div className="app-root" data-appearance={appearance}>
         <main>
           <Outlet />
           <BottomNavigation />
         </main>
-      </AppRoot>
+      </div>
       <Analytics />
       <SpeedInsights />
     </SessionProvider>
