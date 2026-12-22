@@ -70,16 +70,26 @@ async function readBikeNumber(
   const number = findBikeNumber(fullFrame.data.text);
   if (number) return number;
 
-  // Read the centered plate as one block so isolated characters aren't skipped.
+  // Give Tesseract only the center pixels for the second pass.
+  const center = photo.ownerDocument.createElement('canvas');
+  center.width = Math.round(photo.width * 0.6);
+  center.height = Math.round(photo.height * 0.6);
+  const context = center.getContext('2d');
+  if (!context) return;
+  context.drawImage(
+    photo,
+    Math.round(photo.width * 0.2),
+    Math.round(photo.height * 0.25),
+    center.width,
+    center.height,
+    0,
+    0,
+    center.width,
+    center.height,
+  );
+
   await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
   signal.throwIfAborted();
-  const center = await worker.recognize(photo, {
-    rectangle: {
-      left: Math.round(photo.width * 0.2),
-      top: Math.round(photo.height * 0.25),
-      width: Math.round(photo.width * 0.6),
-      height: Math.round(photo.height * 0.6),
-    },
-  });
-  return findBikeNumber(center.data.text);
+  const croppedFrame = await worker.recognize(center);
+  return findBikeNumber(croppedFrame.data.text);
 }
