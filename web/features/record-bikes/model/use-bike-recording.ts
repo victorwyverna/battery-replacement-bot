@@ -22,19 +22,11 @@ export function useBikeRecording() {
   const scanning = scanner.state !== 'closed';
 
   async function readNumber(frame: HTMLCanvasElement, signal: AbortSignal) {
-    const { recognizeImageText } =
-      await import('../../../shared/lib/image-ocr');
-    const text = await recognizeImageText(frame, signal);
+    const { recognizeBikeNumber } = await import('./recognize-bike-number');
+    const number = await recognizeBikeNumber(frame, signal);
     if (signal.aborted) return;
 
-    const numbers = new Set(
-      Array.from(
-        text.toUpperCase().matchAll(/\b[A-Z]{2}[ \t]*[0-9]{3}[ \t]*[A-Z]\b/g),
-        ([number]) => number.replace(/[ \t]/g, ''),
-      ),
-    );
-    const number = numbers.values().next().value;
-    if (numbers.size === 1 && number) {
+    if (number) {
       setBikeDraft(number);
     } else {
       setError(

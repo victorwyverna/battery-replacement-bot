@@ -14,6 +14,7 @@ export function usePhotoScanner(
 ) {
   const [state, setState] = useState<ScannerState>('closed');
   const video = useRef<HTMLVideoElement>(null);
+  const photo = useRef<HTMLCanvasElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const scan = useRef<AbortController | null>(null);
   const cameraOpen = state === 'opening' || state === 'preview';
@@ -69,11 +70,11 @@ export function usePhotoScanner(
 
   async function takePhoto() {
     const element = video.current;
+    const frame = photo.current;
     const controller = scan.current;
-    if (state !== 'preview' || !element || !controller) return;
+    if (state !== 'preview' || !element || !frame || !controller) return;
 
     try {
-      const frame = document.createElement('canvas');
       frame.width = element.videoWidth;
       frame.height = element.videoHeight;
       const context = frame.getContext('2d');
@@ -91,5 +92,14 @@ export function usePhotoScanner(
     }
   }
 
-  return { state, cameraOpen, video, reader, startScan, stopScan, takePhoto };
+  return {
+    state,
+    cameraOpen,
+    video,
+    photo,
+    reader,
+    startScan,
+    stopScan,
+    takePhoto,
+  };
 }
