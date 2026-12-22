@@ -10,9 +10,6 @@ import {
 } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from './routes';
-import { AppRoot, Input } from '@telegram-apps/telegram-ui';
-import { SessionProvider } from '../../entities/session';
-import { Replacement } from '../../features/replace-battery/ui/replacement';
 
 const camera = vi.hoisted(() => ({
   destroy: vi.fn(),
@@ -65,14 +62,14 @@ it('redirects home and preserves drafts, pairs and count data through navigation
     target: { value: 'AB123C' },
   });
   fireEvent.click(screen.getByRole('button', { name: /^Подсчет$/ }));
-  await screen.findByLabelText('Новые рабочие');
+  await screen.findByRole('spinbutton', { name: 'Новые рабочие' });
   for (const [index, label] of [
     'Новые рабочие',
     'Старые рабочие',
     'Новые брак',
     'Старые брак',
   ].entries()) {
-    fireEvent.change(screen.getByLabelText(label), {
+    fireEvent.change(screen.getByRole('spinbutton', { name: label }), {
       target: { value: String(index) },
     });
   }
@@ -103,9 +100,10 @@ it('redirects home and preserves drafts, pairs and count data through navigation
   await act(async () => {
     await router.navigate(1);
   });
-  expect((screen.getByLabelText('Старые брак') as HTMLInputElement).value).toBe(
-    '3',
-  );
+  expect(
+    screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Старые брак' })
+      .value,
+  ).toBe('3');
 });
 it('destroys the camera and ignores stale scan callbacks after leaving replacement', async () => {
   const router = open('/replacement');
@@ -123,15 +121,70 @@ it('destroys the camera and ignores stale scan callbacks after leaving replaceme
     (screen.getByLabelText('Номер батареи') as HTMLInputElement).value,
   ).toBe('');
 });
+it('scans, validates, removes and sends replacements', async () => {
+  open('/replacement');
+  fireEvent.change(screen.getByLabelText('Номер байка'), {
+    target: { value: 'BAD' },
+  });
+  const bike = screen.getByLabelText<HTMLInputElement>('Номер байка');
+  expect(bike.value).toBe('BAD');
+  const battery = screen.getByLabelText<HTMLInputElement>('Номер батареи');
+  expect(battery.disabled).toBe(true);
+
+  const formPanel = screen.getByRole('region', { name: 'Замена батарей' });
+  const listPanel = screen.getByRole('region', { name: 'Список замен' });
+  const finish = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Завершить замену',
+  });
+  expect(bike.closest('.MuiPaper-root')).toBe(formPanel);
+  expect(listPanel.classList.contains('MuiPaper-root')).toBe(true);
+  const footer = finish.closest('.MuiPaper-root');
+  expect(footer?.classList.contains('battery-page-footer')).toBe(true);
+  expect(finish.disabled).toBe(true);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
+  await act(async () => camera.decode?.({ data: 'battery-mui' }));
+  expect(battery.value).toBe('battery-mui');
+  const addPair = screen.getByRole('button', { name: 'Добавить пару' });
+  fireEvent.click(addPair);
+  expect(screen.getByRole('alert').textContent).toMatch(/Формат номера байка/);
+  fireEvent.change(bike, { target: { value: 'YX341T' } });
+  fireEvent.click(addPair);
+  expect(listPanel.textContent).toContain('battery-mui');
+  expect(finish.disabled).toBe(false);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить замену' }));
+  expect(window.Telegram?.WebApp?.sendData).toHaveBeenCalledWith(
+    JSON.stringify({
+      type: 'replacement-summary',
+      pairs: [{ battery: 'battery-mui', bike: 'YX341T' }],
+    }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Удалить пару 1' }));
+  expect(screen.getByText('Добавленные пары появятся здесь')).toBeTruthy();
+});
 it.each([
   ['/replacement', 'Замена'],
   ['/count', 'Подсчет'],
+  ['/bikes', 'Байки'],
 ])('marks the navigation button for %s as current', (path, label) => {
   open(path);
   expect(
     screen.getByRole('button', { name: label }).getAttribute('aria-current'),
   ).toBe('page');
   expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+  expect(
+    screen.getAllByRole('button', { name: /^(Замена|Подсчет|Байки)$/ }),
+  ).toHaveLength(3);
+  expect(screen.queryByRole('button', { name: 'Замена MUI' })).toBeNull();
+});
+it('redirects the former MUI URL to the primary replacement page', async () => {
+  const router = open('/replacement-mui');
+  await screen.findByRole('heading', { name: 'Замена батарей' });
+  expect(router.state.location.pathname).toBe('/replacement');
+  expect(
+    screen.getByRole('button', { name: 'Замена' }).getAttribute('aria-current'),
+  ).toBe('page');
 });
 it('shows a recovery link for unknown URLs', async () => {
   const router = open('/missing');
@@ -141,71 +194,6 @@ it('shows a recovery link for unknown URLs', async () => {
     expect(router.state.location.pathname).toBe('/replacement'),
   );
 });
-
-it.each([
-  ['ios', 'light'],
-  ['base', 'light'],
-  ['ios', 'dark'],
-  ['base', 'dark'],
-] as const)(
-  'uses native library headers, appearance and field states on %s in %s',
-  async (platform, appearance) => {
-    render(
-      <AppRoot platform={platform} appearance={appearance}>
-        <SessionProvider>
-          <Replacement />
-        </SessionProvider>
-      </AppRoot>,
-    );
-    render(
-      <AppRoot
-        platform="base"
-        appearance={appearance}
-        data-testid="reference-root"
-      >
-        <Input header="Reference" aria-label="Reference" />
-        <Input
-          header="Disabled reference"
-          aria-label="Disabled reference"
-          disabled
-        />
-        <Input
-          header="Error reference"
-          aria-label="Error reference"
-          status="error"
-        />
-      </AppRoot>,
-    );
-    const fieldsRoot = document.querySelector('.replacement-fields')!;
-    for (const name of screen.getByTestId('reference-root').classList) {
-      expect(fieldsRoot.classList.contains(name)).toBe(true);
-    }
-    const bike = screen.getByLabelText('Номер байка');
-    const reference = screen.getByLabelText('Reference');
-    const wrapper = (input: HTMLElement) => input.parentElement!.parentElement!;
-    const bikeHeader = screen.getByText('Номер байка');
-    const referenceHeader = screen.getByText('Reference');
-    expect(bikeHeader.tagName).toBe(referenceHeader.tagName);
-    expect(bikeHeader.className).toBe(referenceHeader.className);
-    expect(wrapper(bike).className).toBe(wrapper(reference).className);
-    expect(wrapper(screen.getByLabelText('Номер батареи')).className).toBe(
-      wrapper(screen.getByLabelText('Disabled reference')).className,
-    );
-    fireEvent.focus(bike);
-    fireEvent.focus(reference);
-    expect(wrapper(bike).className).toBe(wrapper(reference).className);
-    fireEvent.blur(bike);
-    fireEvent.blur(reference);
-    expect(wrapper(bike).className).toBe(wrapper(reference).className);
-    fireEvent.click(screen.getByText('Сканировать'));
-    await act(async () => camera.decode?.({ data: 'battery-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить пару' }));
-    expect(bike.getAttribute('aria-invalid')).toBe('true');
-    expect(wrapper(bike).className).toBe(
-      wrapper(screen.getByLabelText('Error reference')).className,
-    );
-  },
-);
 
 it('follows Telegram appearance changes and unsubscribes on unmount', () => {
   const telegram = window.Telegram!.WebApp!;
@@ -263,57 +251,31 @@ it('follows system appearance outside Telegram and removes the listener', () => 
   }
 });
 
-it.each(['light', 'dark'] as const)(
-  'inherits %s appearance in count fields',
-  (appearance) => {
-    window.Telegram!.WebApp!.colorScheme = appearance;
-    open('/count');
-    const root = document.querySelector('.app-root')!;
-    const fields = document.querySelector('.count-fields')!;
-    for (const name of root.classList) {
-      if (name !== 'app-root')
-        expect(fields.classList.contains(name)).toBe(true);
-    }
-  },
-);
+it('uses the shared Paper layout and native constraints for battery counts', () => {
+  open('/count');
+  const panel = screen.getByRole('region', { name: 'Подсчет батарей' });
+  const button = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Завершить подсчет',
+  });
+  const fields = screen.getAllByRole<HTMLInputElement>('spinbutton');
 
-it.each(['/replacement', '/count'])(
-  'keeps form colors in sync when the system theme changes on %s',
-  (path) => {
-    const media = {
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    };
-    const originalTelegram = window.Telegram;
-    const originalMatchMedia = window.matchMedia;
-    window.Telegram = undefined;
-    window.matchMedia = vi.fn(() => media as unknown as MediaQueryList);
-    try {
-      open(path);
-      const root = document.querySelector('.app-root')!;
-      const fields = document.querySelector(
-        '.replacement-fields, .count-fields',
-      )!;
-      for (const matches of [true, false, true]) {
-        act(() => {
-          media.matches = matches;
-          for (const [, listener] of media.addEventListener.mock.calls)
-            listener();
-        });
-        for (const name of root.classList) {
-          if (name !== 'app-root')
-            expect(fields.classList.contains(name)).toBe(true);
-        }
-        expect(fields.classList.length).toBe(root.classList.length);
-      }
-    } finally {
-      cleanup();
-      window.Telegram = originalTelegram;
-      window.matchMedia = originalMatchMedia;
-    }
-  },
-);
+  expect(panel.classList.contains('MuiPaper-root')).toBe(true);
+  expect(button.closest('.battery-page-footer')).toBeTruthy();
+  expect(button.disabled).toBe(true);
+  expect(fields).toHaveLength(4);
+  for (const field of fields) {
+    expect(field.closest('.MuiOutlinedInput-root')).toBeTruthy();
+    expect(field.closest('section')).toBe(panel);
+    expect(field.form).toBe(button.form);
+    expect(field.required).toBe(true);
+    fireEvent.change(field, { target: { value: '0' } });
+  }
+  expect(button.disabled).toBe(false);
+  fireEvent.change(fields[0], { target: { value: '-1' } });
+  expect(fields[0].validity.rangeUnderflow).toBe(true);
+  fireEvent.change(fields[0], { target: { value: '1.5' } });
+  expect(fields[0].validity.stepMismatch).toBe(true);
+});
 
 it.each(['/replacement', '/count'])(
   'preserves fields through repeated Telegram theme changes on %s',
@@ -322,8 +284,9 @@ it.each(['/replacement', '/count'])(
     telegram.colorScheme = 'light';
     open(path);
     const name = path === '/count' ? 'Новые рабочие' : 'Номер байка';
+    const role = path === '/count' ? 'spinbutton' : 'textbox';
     const value = path === '/count' ? '12' : 'YX341T';
-    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+    fireEvent.change(screen.getByRole(role, { name }), { target: { value } });
     // Dark and night both report dark; themeChanged still fires between them.
     for (const appearance of ['dark', 'dark', 'light', 'dark'] as const) {
       act(() => {
@@ -332,15 +295,8 @@ it.each(['/replacement', '/count'])(
           listener();
       });
       const root = document.querySelector('.app-root')!;
-      const fields = document.querySelector(
-        '.replacement-fields, .count-fields',
-      )!;
       expect(root.getAttribute('data-appearance')).toBe(appearance);
-      for (const name of root.classList) {
-        if (name !== 'app-root')
-          expect(fields.classList.contains(name)).toBe(true);
-      }
-      expect((screen.getByLabelText(name) as HTMLInputElement).value).toBe(
+      expect(screen.getByRole<HTMLInputElement>(role, { name }).value).toBe(
         value,
       );
       if (path === '/replacement') {
