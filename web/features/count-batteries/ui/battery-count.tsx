@@ -1,19 +1,23 @@
-import React, { useRef, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import {
+  Alert,
+  Button,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
-import {
-  AppRoot,
-  Button,
-  Input,
-  List,
-  Section,
-} from '@telegram-apps/telegram-ui';
+import { BatteryPageLayout } from '../../../shared/ui/battery-page-layout';
+
+const labels = ['Новые рабочие', 'Старые рабочие', 'Новые брак', 'Старые брак'];
 
 export function BatteryCount() {
   const { counts, setCounts } = useSession();
-  const fieldsRoot = useRef<HTMLDivElement>(null);
   const [error, setError] = useState('');
-  function finishCount(event: React.FormEvent) {
+
+  function finishCount(event: FormEvent) {
     event.preventDefault();
     const values = counts.map((value) => Number(value));
     const data = JSON.stringify({
@@ -23,69 +27,74 @@ export function BatteryCount() {
       newDefective: values[2],
       oldDefective: values[3],
     });
-    const error = sendTelegramData(data);
-    if (error) setError(error);
+    setError(sendTelegramData(data) ?? '');
   }
+
   return (
-    <List className="count-list">
-      <form onSubmit={finishCount}>
-        <Section
-          header="Подсчет батарей"
-          footer="Укажите колличество рабочих и бракованных батарей"
+    <BatteryPageLayout
+      footer={
+        <Stack spacing={1}>
+          {error && <Alert severity="error">{error}</Alert>}
+          <Button
+            type="submit"
+            form="battery-count-form"
+            variant="contained"
+            disableElevation
+            disabled={!counts.every((count) => count.trim() !== '')}
+          >
+            Завершить подсчет
+          </Button>
+        </Stack>
+      }
+    >
+      <Paper
+        component="section"
+        aria-labelledby="battery-count-title"
+        className="battery-page-panel battery-page-form"
+        elevation={0}
+      >
+        <Typography id="battery-count-title" component="h1" variant="h6">
+          Подсчет батарей
+        </Typography>
+        <Typography variant="body2" className="battery-page-hint">
+          Укажите количество рабочих и бракованных батарей
+        </Typography>
+        <Stack
+          id="battery-count-form"
+          component="form"
+          spacing={2}
+          useFlexGap
+          onSubmit={finishCount}
         >
-          <div className="count-form">
-            <AppRoot
-              platform="base"
-              portalContainer={fieldsRoot}
-              className="count-fields"
-            >
-              {[
-                'Новые рабочие',
-                'Старые рабочие',
-                'Новые брак',
-                'Старые брак',
-              ].map((label, index) => (
-                <div className="count-field" key={label}>
-                  <Input
-                    id={`count-${index}`}
-                    header={label}
-                    aria-label={label}
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    inputMode="numeric"
-                    value={counts[index]}
-                    onChange={(event) =>
-                      setCounts((current) =>
-                        current.map((value, i) =>
-                          i === index ? event.target.value : value,
-                        ),
-                      )
-                    }
-                    placeholder="0"
-                  />
-                </div>
-              ))}
-            </AppRoot>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        </Section>
-        <Button
-          className="finish"
-          mode="filled"
-          size="m"
-          stretched
-          type="submit"
-          disabled={!counts.every((count) => count.trim() !== '')}
-        >
-          Завершить подсчет
-        </Button>
-      </form>
-    </List>
+          {labels.map((label, index) => (
+            <TextField
+              key={label}
+              id={`count-${index}`}
+              label={label}
+              type="number"
+              value={counts[index]}
+              onChange={(event) =>
+                setCounts((current) =>
+                  current.map((value, i) =>
+                    i === index ? event.target.value : value,
+                  ),
+                )
+              }
+              placeholder="0"
+              size="small"
+              slotProps={{
+                htmlInput: {
+                  min: 0,
+                  step: 1,
+                  inputMode: 'numeric',
+                  required: true,
+                },
+                inputLabel: { shrink: true },
+              }}
+            />
+          ))}
+        </Stack>
+      </Paper>
+    </BatteryPageLayout>
   );
 }

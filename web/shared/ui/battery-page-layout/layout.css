@@ -1,0 +1,159 @@
+main:has(> .battery-page) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+}
+
+.battery-page {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  scroll-padding-bottom: var(--battery-page-footer-height, 0px);
+}
+
+.battery-page-content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.battery-page .battery-page-panel {
+  padding: 16px;
+  border-radius: var(--radius);
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
+.battery-page .battery-page-form {
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.battery-page .battery-page-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: box-shadow 150ms ease;
+}
+
+.battery-page .battery-page-footer[data-overlapping] {
+  box-shadow: 0 -3px 14px rgb(0 0 0 / 8%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battery-page .battery-page-footer {
+    transition: none;
+  }
+}
+
+.battery-page .battery-page-hint {
+  margin: 4px 0 16px;
+  color: var(--muted-foreground);
+}
+
+.battery-page .battery-page-form .battery-page-hint {
+  margin-bottom: 24px;
+}
+
+.battery-page .MuiTypography-root,
+.battery-page .MuiButton-root,
+.battery-page .MuiChip-root,
+.battery-page .MuiInputBase-root,
+.battery-page .MuiInputLabel-root {
+  font-family: inherit;
+}
+
+.battery-page .MuiButton-root {
+  min-height: 44px;
+  text-transform: none;
+}
+
+.battery-page .MuiButton-root,
+.battery-page .MuiIconButton-root,
+.battery-page .MuiOutlinedInput-root {
+  border-radius: 8px;
+}
+
+.battery-page .MuiButton-containedPrimary:not(.Mui-disabled) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.battery-page .MuiButton-outlinedPrimary {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.battery-page .MuiButton-containedPrimary.Mui-disabled {
+  background-color: var(--muted);
+}
+
+.battery-page .MuiButton-root.Mui-disabled,
+.battery-page .MuiListItemText-secondary,
+.battery-page .MuiInputLabel-root:not(.Mui-focused, .Mui-error) {
+  color: var(--muted-foreground);
+}
+
+.battery-page .MuiListItemText-secondary {
+  overflow-wrap: anywhere;
+}
+
+.battery-page .MuiInputBase-root,
+.battery-page .MuiIconButton-root,
+.battery-page .MuiChip-root {
+  color: var(--foreground);
+}
+
+.battery-page .MuiChip-root {
+  background-color: var(--muted);
+}
+
+.battery-page .MuiInputBase-input.Mui-disabled {
+  -webkit-text-fill-color: var(--muted-foreground);
+}
+
+.battery-page .MuiInputBase-input[type='number'] {
+  appearance: textfield;
+}
+
+.battery-page .MuiInputBase-input[type='number']::-webkit-inner-spin-button,
+.battery-page .MuiInputBase-input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.battery-page
+  .MuiOutlinedInput-root:not(.Mui-focused, .Mui-error)
+  .MuiOutlinedInput-notchedOutline {
+  border-color: color-mix(in srgb, var(--muted-foreground) 70%, var(--card));
+}
+
+.battery-page
+  .MuiOutlinedInput-root.Mui-disabled
+  .MuiOutlinedInput-notchedOutline,
+.battery-page .MuiListItem-divider {
+  border-color: var(--border);
+}
+
+.battery-page .MuiInputLabel-root.Mui-focused:not(.Mui-error) {
+  color: var(--accent);
+}
+
+.battery-page
+  .MuiOutlinedInput-root.Mui-focused:not(.Mui-error)
+  .MuiOutlinedInput-notchedOutline {
+  border-color: var(--accent);
+}
+
+main:has(> .battery-page) > .bottom-navigation {
+  position: static;
+  flex-shrink: 0;
+}
