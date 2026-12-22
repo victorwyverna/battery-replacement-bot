@@ -228,6 +228,11 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
   const drawImage = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     drawImage,
+    getImageData: (_x: number, _y: number, width: number, height: number) => ({
+      width,
+      height,
+      data: new Uint8ClampedArray(width * height * 4),
+    }),
   } as unknown as CanvasRenderingContext2D);
   fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
   const takePhoto = screen.getByRole<HTMLButtonElement>('button', {
@@ -254,7 +259,7 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
   expect(center).not.toBe(fullFrame);
   expect(center).toMatchObject({ width: 384, height: 288 });
   expect(drawImage).toHaveBeenNthCalledWith(
-    2,
+    3,
     fullFrame,
     128,
     120,

@@ -2,16 +2,21 @@ import { createWorker, OEM, PSM, type Worker } from 'tesseract.js';
 import workerPath from 'tesseract.js/dist/worker.min.js?url';
 import corePath from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url';
 import englishModel from '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz?url';
+import { prepareBikePlates } from './prepare-bike-plate';
 
-function findBikeNumber(text: string) {
-  const matches = text
-    .toUpperCase()
-    .matchAll(/\b([A-Z]{2})\s*([0-9O]\s*[0-9O]\s*[0-9O])\s*([A-Z])\b/g);
+function findBikeNumber(text: string, aligned = false) {
+  // On an isolated plate, allow an S read in a digit position to represent 5.
+  const pattern = aligned
+    ? /^\s*([A-Z]{2})\s*((?:[0-9OS]\s*){3})([A-Z])\s*$/g
+    : /\b([A-Z]{2})\s*((?:[0-9O]\s*){3})([A-Z])\b/g;
+  const matches = text.toUpperCase().matchAll(pattern);
   const numbers = new Set<string>();
   for (const [, prefix, digits, suffix] of matches) {
     if (/\d/.test(digits)) {
       numbers.add(
-        prefix + digits.replace(/\s/g, '').replace(/O/g, '0') + suffix,
+        prefix +
+          digits.replace(/\s/g, '').replace(/O/g, '0').replace(/S/g, '5') +
+          suffix,
       );
     }
   }
@@ -61,9 +66,18 @@ async function readBikeNumber(
   signal: AbortSignal,
 ) {
   await worker.setParameters({
-    tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+    tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
     tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   });
+  signal.throwIfAborted();
+  for (const plate of prepareBikePlates(photo)) {
+    const aligned = await worker.recognize(plate);
+    signal.throwIfAborted();
+    const number = findBikeNumber(aligned.data.text, true);
+    if (number) return number;
+  }
+
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
   signal.throwIfAborted();
   const fullFrame = await worker.recognize(photo);
   signal.throwIfAborted();
