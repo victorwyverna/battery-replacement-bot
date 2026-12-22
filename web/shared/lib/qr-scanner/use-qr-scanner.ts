@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import QrScanner from 'qr-scanner';
+import { setCameraZoom } from '../camera-zoom';
 
 export function useQrScanner(
   onScan: (value: string) => void,
@@ -78,20 +79,7 @@ export function useQrScanner(
 
     try {
       await qr.start();
-      // Use optical camera zoom when the device exposes it. Unsupported cameras
-      // keep scanning at their default zoom.
-      const track = (
-        videoElement.srcObject as MediaStream | null
-      )?.getVideoTracks()[0];
-      if (track) {
-        try {
-          await track.applyConstraints({
-            advanced: [{ zoom: 3 } as MediaTrackConstraintSet],
-          });
-        } catch {
-          // Zoom is optional and is not supported by every browser or camera.
-        }
-      }
+      await setCameraZoom(videoElement.srcObject as MediaStream | null, 3);
     } catch {
       qr.destroy();
       if (scanner.current === qr) scanner.current = null;

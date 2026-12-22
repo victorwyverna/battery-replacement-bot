@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { setCameraZoom } from '../camera-zoom';
 
 type ScannerState = 'closed' | 'opening' | 'preview' | 'processing';
 
@@ -59,6 +60,8 @@ export function usePhotoScanner(
         return;
       }
       element.srcObject = stream;
+      await setCameraZoom(stream, 2);
+      if (controller.signal.aborted) return;
       await element.play();
       if (!controller.signal.aborted) setState('preview');
     } catch {
