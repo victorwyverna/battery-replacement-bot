@@ -16,43 +16,45 @@
   --radius: 16px;
   --text-page-title: 24px;
   --line-page-title: 30px;
-  --text-section-title: 18px;
-  --line-section-title: 24px;
-  --text-body: 16px;
-  --line-body: 24px;
-  --text-support: 14px;
-  --line-support: 20px;
 }
 
-/* Share Telegram UI's palette, including the host's custom theme colors. */
+/* Telegram supplies these colors through CSS variables in the Mini App. */
 .app-root {
-  --background: var(--tgui--secondary_bg_color);
-  --foreground: var(--tgui--text_color);
-  --card: var(--tgui--section_bg_color);
-  --muted: var(--tgui--tertiary_bg_color);
-  --muted-foreground: var(--tgui--hint_color);
-  --border: var(--tgui--outline);
-  --primary: var(--tgui--button_color);
-  --primary-foreground: var(--tgui--button_text_color);
-  --accent: var(--tgui--link_color);
-  --accent-soft: var(--tgui--secondary_fill);
-  --destructive: var(--tgui--destructive_text_color);
-  --navigation-safe-area: max(
-    env(safe-area-inset-bottom, 0px),
-    var(--tg-safe-area-inset-bottom, 0px),
-    var(--tg-content-safe-area-inset-bottom, 0px)
-  );
+  --default-background: #efeff4;
+  --default-foreground: #000;
+  --default-card: #fff;
+  --default-hint: #707579;
+  --default-accent: #007aff;
+  --background: var(--tg-theme-secondary-bg-color, var(--default-background));
+  --foreground: var(--tg-theme-text-color, var(--default-foreground));
+  --card: var(--tg-theme-section-bg-color, var(--default-card));
+  --muted: #f4f4f7;
+  --muted-foreground: var(--tg-theme-hint-color, var(--default-hint));
+  --border: rgb(0 0 0 / 5%);
+  --primary: var(--tg-theme-button-color, var(--default-accent));
+  --primary-foreground: var(--tg-theme-button-text-color, #fff);
+  --accent: var(--tg-theme-link-color, var(--default-accent));
+  --navigation-background: rgb(255 255 255 / 95%);
+  --navigation-divider: rgb(0 0 0 / 15%);
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
   color-scheme: light;
-}
-.app-root[data-appearance='dark'] {
-  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
-.app-root[data-appearance='dark'] .bottom-navigation {
-  background: var(--background);
+.app-root[data-appearance='dark'] {
+  --default-background: #0f0f0f;
+  --default-foreground: #fff;
+  --default-card: #212121;
+  --default-hint: #aaa;
+  --default-accent: #2990ff;
+  --muted: #2a2a2a;
+  --border: rgb(255 255 255 / 10%);
+  --navigation-background: var(--background);
+  --navigation-divider: rgb(255 255 255 / 5%);
+  color-scheme: dark;
 }
 
 * {
@@ -80,132 +82,15 @@ main {
   max-width: 560px;
   min-height: 100vh;
   margin: 0 auto;
-  padding: env(safe-area-inset-top) 20px
-    calc(var(--navigation-safe-area) + 104px);
-}
-.topbar {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin: 0 2px 25px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.mark {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--card);
-  box-shadow: 0 1px 3px #18181b12;
-}
-.mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-h1,
-.card-title {
-  font-family: Manrope, 'DM Sans', sans-serif;
+  padding: env(safe-area-inset-top) 20px 104px;
 }
 h1 {
+  font-family: Manrope, 'DM Sans', sans-serif;
   margin: 0;
   font-size: var(--text-page-title);
   line-height: var(--line-page-title);
   font-weight: 800;
   letter-spacing: -0.055em;
-}
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow:
-    0 2px 6px #18181b05,
-    0 14px 34px #18181b05;
-}
-.entry-card {
-  overflow: visible;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.card-header {
-  padding: 0 0 17px;
-}
-.card-title {
-  margin: 0;
-  font-size: var(--text-section-title);
-  line-height: var(--line-section-title);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-}
-.card-description {
-  margin: 5px 0 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-support);
-  line-height: var(--line-support);
-}
-.card-content {
-  padding: 0;
-}
-.entry-form {
-  display: grid;
-  gap: 15px;
-}
-.field {
-  display: grid;
-  gap: 7px;
-}
-label {
-  color: var(--foreground);
-  font-size: var(--text-support);
-  line-height: var(--line-support);
-  font-weight: 600;
-}
-.input {
-  width: 100%;
-  height: 46px;
-  padding: 0 13px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--foreground);
-  font-size: var(--text-body);
-  line-height: var(--line-body);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-.input[type='number'] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-.input[type='number']::-webkit-inner-spin-button,
-.input[type='number']::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-.input::placeholder {
-  color: var(--muted-foreground);
-}
-.input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  outline: 0;
-}
-.input:disabled {
-  border-color: var(--border);
-  background: var(--muted);
-  color: var(--muted-foreground);
-  cursor: not-allowed;
-  opacity: 0.72;
 }
 .actions {
   display: grid;
@@ -215,72 +100,6 @@ label {
 .actions,
 .reader {
   margin-top: 3px;
-}
-.actions .button {
-  width: 100%;
-}
-.button {
-  display: inline-flex;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 15px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-size: var(--text-body);
-  line-height: var(--line-body);
-  font-weight: 600;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
-}
-.button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.button:disabled {
-  opacity: 0.43;
-  cursor: not-allowed;
-}
-.button-default {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.button-default:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 85%, var(--foreground));
-}
-.button-secondary {
-  background: var(--accent-soft);
-  color: var(--foreground);
-}
-.button-secondary:hover:not(:disabled) {
-  background: var(--muted);
-}
-.button-outline {
-  border-color: var(--border);
-  background: var(--card);
-  color: var(--foreground);
-}
-.button-outline:hover:not(:disabled) {
-  background: var(--muted);
-}
-.button-ghost {
-  background: transparent;
-  color: var(--muted-foreground);
-}
-.button-ghost:hover:not(:disabled) {
-  background: var(--muted);
-  color: var(--foreground);
-}
-.button-icon {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-}
-.button-icon svg {
-  width: 18px;
-  height: 18px;
 }
 .reader {
   position: relative;
@@ -335,20 +154,14 @@ label {
   color: var(--muted-foreground);
   text-align: center;
 }
-.empty p {
-  margin: 0;
-  font-size: var(--text-support);
-  line-height: var(--line-support);
-}
 .app-root .bottom-navigation {
   position: fixed;
   inset: auto 0 0;
   z-index: 2;
-  height: calc(64px + var(--navigation-safe-area));
-  padding-bottom: var(--navigation-safe-area);
+  height: 64px;
   border-top: 1px solid
-    color-mix(in srgb, var(--tgui--divider) 65%, transparent);
-  background-color: var(--tgui--surface_primary);
+    color-mix(in srgb, var(--navigation-divider) 65%, transparent);
+  background-color: var(--navigation-background);
 }
 
 .bottom-navigation .MuiBottomNavigationAction-root {
