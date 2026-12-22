@@ -11,10 +11,6 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="/replacement" replace /> },
       { path: 'replacement', Component: ReplacementPage },
-      {
-        path: 'replacement-mui',
-        element: <Navigate to="/replacement" replace />,
-      },
       { path: 'count', Component: BatteryCountPage },
       { path: 'bikes', Component: BikesPage },
       { path: '*', Component: NotFoundPage },

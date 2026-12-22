@@ -53,11 +53,11 @@ export function ReplacementPage() {
     >
       <Paper
         component="section"
-        aria-labelledby="replacement-mui-title"
+        aria-labelledby="replacement-title"
         className="battery-page-panel battery-page-form"
         elevation={0}
       >
-        <Typography id="replacement-mui-title" component="h1" variant="h6">
+        <Typography id="replacement-title" component="h1" variant="h6">
           Замена батарей
         </Typography>
         <Typography variant="body2" className="battery-page-hint">
@@ -122,12 +122,12 @@ export function ReplacementPage() {
 
       <Paper
         component="section"
-        aria-labelledby="replacement-mui-list"
-        className="battery-page-panel replacement-mui-list"
+        aria-labelledby="replacement-list-heading"
+        className="battery-page-panel replacement-list"
         elevation={0}
       >
         <Stack className="replacement-list-title" direction="row">
-          <Typography id="replacement-mui-list" component="h2" variant="h6">
+          <Typography id="replacement-list-heading" component="h2" variant="h6">
             Список замен
           </Typography>
           <Chip size="small" label={`${pairs.length} / ${maxPairs}`} />
