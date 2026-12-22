@@ -16,10 +16,6 @@ const camera = vi.hoisted(() => ({
   destroy: vi.fn(),
   decode: undefined as undefined | ((result: { data: string }) => void),
 }));
-const ocr = vi.hoisted(() => ({
-  recognize: vi.fn(),
-  terminate: vi.fn(async () => {}),
-}));
 vi.mock('qr-scanner', () => ({
   default: class {
     constructor(_video: unknown, decode: typeof camera.decode) {
@@ -32,22 +28,11 @@ vi.mock('qr-scanner', () => ({
 }));
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }));
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }));
-vi.mock('tesseract.js', () => ({
-  OEM: { LSTM_ONLY: 1 },
-  PSM: { SINGLE_BLOCK: '6', SPARSE_TEXT: '11' },
-  createWorker: async () => ({
-    recognize: ocr.recognize,
-    setParameters: vi.fn(async () => {}),
-    terminate: ocr.terminate,
-  }),
-}));
 beforeEach(() => {
   // Keep fetch primitives in the same DOM realm as the router's abort signals.
   vi.stubGlobal('Request', window.Request);
   vi.stubGlobal('Response', window.Response);
   camera.destroy.mockClear();
-  ocr.recognize.mockReset();
-  ocr.terminate.mockClear();
   window.Telegram = {
     WebApp: {
       ready: vi.fn(),
@@ -183,158 +168,9 @@ it('scans, validates, removes and sends replacements', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Удалить пару 1' }));
   expect(screen.getByText('Добавленные пары появятся здесь')).toBeTruthy();
 });
-it('records manual and scanned bikes, preserves the list, and sends the remaining numbers', async () => {
-  const router = open('/bikes');
-  const bike = screen.getByRole<HTMLInputElement>('textbox', {
-    name: 'Номер байка',
-  });
-  const add = screen.getByRole('button', { name: 'Добавить байк' });
-  const finish = screen.getByRole<HTMLButtonElement>('button', {
-    name: 'Завершить запись',
-  });
-  expect(finish.disabled).toBe(true);
-  expect(screen.getByText('Добавленные байки появятся тут')).toBeTruthy();
-
-  fireEvent.change(bike, { target: { value: 'bad' } });
-  fireEvent.click(add);
-  expect(screen.getByRole('alert').textContent).toMatch(/Формат номера байка/);
-  fireEvent.change(bike, { target: { value: 'ab456c' } });
-  fireEvent.click(add);
-  expect(screen.getByLabelText('Байков в списке: 1')).toBeTruthy();
-  expect(screen.queryByText('Добавленные байки появятся тут')).toBeNull();
-
-  const stop = vi.fn();
-  const applyConstraints = vi.fn().mockResolvedValue(undefined);
-  const track = { stop, applyConstraints };
-  const stream = Object.assign(new MediaStream(), {
-    getTracks: () => [track],
-    getVideoTracks: () => [track],
-  });
-  const getUserMedia = vi.fn(async () => stream);
-  vi.stubGlobal(
-    'navigator',
-    Object.create(window.navigator, {
-      mediaDevices: { value: { getUserMedia } },
-    }),
-  );
-  const video = screen.getByLabelText<HTMLVideoElement>(
-    'Камера для номера байка',
-  );
-  vi.spyOn(video, 'play').mockResolvedValue(undefined);
-  Object.defineProperties(video, {
-    videoWidth: { value: 640 },
-    videoHeight: { value: 480 },
-  });
-  const drawImage = vi.fn();
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    drawImage,
-    getImageData: (_x: number, _y: number, width: number, height: number) => ({
-      width,
-      height,
-      data: new Uint8ClampedArray(width * height * 4),
-    }),
-  } as unknown as CanvasRenderingContext2D);
-  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
-  const takePhoto = screen.getByRole<HTMLButtonElement>('button', {
-    name: 'Сделать снимок',
-  });
-  expect(takePhoto.disabled).toBe(true);
-  await waitFor(() => expect(takePhoto.disabled).toBe(false));
-  expect(getUserMedia).toHaveBeenCalledWith({
-    audio: false,
-    video: { facingMode: { ideal: 'environment' } },
-  });
-  expect(video.srcObject).toBe(stream);
-  expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ zoom: 2 }] });
-  ocr.recognize
-    .mockResolvedValueOnce({ data: { text: 'XBO\n\n66EE' } })
-    .mockResolvedValueOnce({ data: { text: 'XB\n\nO66E' } });
-  fireEvent.click(takePhoto);
-  expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
-  expect(stop).toHaveBeenCalledOnce();
-  expect(screen.getByRole('status').textContent).toBe('Распознаём номер…');
-  await waitFor(() => expect(bike.value).toBe('XB066E'));
-  const [fullFrame] = ocr.recognize.mock.calls[0];
-  const [center] = ocr.recognize.mock.calls[1];
-  expect(center).not.toBe(fullFrame);
-  expect(center).toMatchObject({ width: 384, height: 288 });
-  expect(drawImage).toHaveBeenNthCalledWith(
-    3,
-    fullFrame,
-    128,
-    120,
-    384,
-    288,
-    0,
-    0,
-    384,
-    288,
-  );
-  expect(ocr.terminate).toHaveBeenCalledOnce();
-
-  let finishCanceledScan!: (result: { data: { text: string } }) => void;
-  ocr.recognize.mockReturnValueOnce(
-    new Promise((resolve) => {
-      finishCanceledScan = resolve;
-    }),
-  );
-  applyConstraints.mockRejectedValueOnce(new Error('Zoom unsupported'));
-  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
-  const retryPhoto = screen.getByRole<HTMLButtonElement>('button', {
-    name: 'Сделать снимок',
-  });
-  await waitFor(() => expect(retryPhoto.disabled).toBe(false));
-  fireEvent.click(retryPhoto);
-  await waitFor(() => expect(ocr.recognize).toHaveBeenCalledTimes(3));
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Отменить распознавание' }),
-  );
-  await waitFor(() => expect(ocr.terminate).toHaveBeenCalledTimes(2));
-  await act(async () => finishCanceledScan({ data: { text: 'AB123C' } }));
-  expect(screen.queryByRole('status')).toBeNull();
-  expect(bike.value).toBe('XB066E');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Добавить байк' }));
-  expect(screen.getByLabelText('Байков в списке: 2')).toBeTruthy();
-
-  await act(async () => {
-    await router.navigate('/count');
-    await router.navigate('/bikes');
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'Удалить байк AB456C' }));
-  expect(screen.getByLabelText('Байков в списке: 1')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Завершить запись' }));
-  expect(window.Telegram?.WebApp?.sendData).toHaveBeenCalledWith(
-    JSON.stringify({ type: 'bikes-summary', bikes: ['XB066E'] }),
-  );
-});
-it('releases the bike camera if permission resolves after leaving the page', async () => {
-  const router = open('/bikes');
-  const stop = vi.fn();
-  let grantCamera!: (stream: {
-    getTracks: () => { stop: typeof stop }[];
-  }) => void;
-  const permission = new Promise<typeof stream>((resolve) => {
-    grantCamera = resolve;
-  });
-  const stream = { getTracks: () => [{ stop }] };
-  vi.stubGlobal(
-    'navigator',
-    Object.create(window.navigator, {
-      mediaDevices: { value: { getUserMedia: () => permission } },
-    }),
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
-  await act(async () => {
-    await router.navigate('/count');
-  });
-  await act(async () => grantCamera(stream));
-  expect(stop).toHaveBeenCalledOnce();
-});
 it.each([
   ['/replacement', 'Замена'],
   ['/count', 'Подсчет'],
-  ['/bikes', 'Байки'],
 ])('marks the navigation button for %s as current', (path, label) => {
   open(path);
   expect(
@@ -343,16 +179,19 @@ it.each([
   expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   expect(
     within(screen.getByRole('navigation')).getAllByRole('button'),
-  ).toHaveLength(3);
+  ).toHaveLength(2);
 });
-it('shows a recovery link for unknown URLs', async () => {
-  const router = open('/missing');
-  expect(screen.getByText('Страница не найдена')).toBeTruthy();
-  fireEvent.click(screen.getByText('Вернуться к замене'));
-  await waitFor(() =>
-    expect(router.state.location.pathname).toBe('/replacement'),
-  );
-});
+it.each(['/missing', '/bikes'])(
+  'shows a recovery link for %s',
+  async (path) => {
+    const router = open(path);
+    expect(screen.getByText('Страница не найдена')).toBeTruthy();
+    fireEvent.click(screen.getByText('Вернуться к замене'));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/replacement'),
+    );
+  },
+);
 
 it('follows Telegram appearance changes and unsubscribes on unmount', () => {
   const telegram = window.Telegram!.WebApp!;

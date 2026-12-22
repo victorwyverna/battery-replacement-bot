@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import { Bot, Keyboard } from 'grammy';
-import { bikeNumberPattern } from '../shared/bike-number';
 
 const token = process.env.BOT_TOKEN;
 if (!token) throw new Error('Set BOT_TOKEN in .env');
@@ -60,38 +59,6 @@ bot.on('message:web_app_data', async (ctx) => {
     if (raw.length > maxMessageLength) throw new Error('Summary is too large');
 
     const data: unknown = JSON.parse(raw);
-    if (
-      data &&
-      typeof data === 'object' &&
-      'type' in data &&
-      data.type === 'bikes-summary'
-    ) {
-      const bikes = 'bikes' in data ? data.bikes : undefined;
-      if (
-        !Array.isArray(bikes) ||
-        !bikes.length ||
-        !bikes.every(
-          (bike: unknown) =>
-            typeof bike === 'string' && bikeNumberPattern.test(bike),
-        )
-      ) {
-        throw new Error('Invalid bike list');
-      }
-
-      const report = [
-        `Запись байков завершена (${bikes.length})`,
-        '',
-        ...bikes,
-        '',
-        formatTimestamp(new Date()),
-      ].join('\n');
-      if (report.length > maxMessageLength)
-        throw new Error('Formatted summary is too large');
-
-      await ctx.reply(report, { reply_markup: miniAppKeyboard() });
-      return;
-    }
-
     if (
       data &&
       typeof data === 'object' &&

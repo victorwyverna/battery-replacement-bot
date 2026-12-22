@@ -8,17 +8,6 @@ const allowedHosts = (process.env.VITE_ALLOWED_HOSTS ?? '')
 
 export default defineConfig({
   plugins: [react()],
-  build: {
-    rollupOptions: {
-      output: {
-        // Tesseract appends the model filename to its language directory.
-        assetFileNames: ({ names }) =>
-          names.includes('eng.traineddata.gz')
-            ? 'assets/ocr/[hash]/[name][extname]'
-            : 'assets/[name]-[hash][extname]',
-      },
-    },
-  },
   server: {
     allowedHosts,
     strictPort: true,
