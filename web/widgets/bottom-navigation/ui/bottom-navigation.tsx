@@ -20,6 +20,14 @@ export function BottomNavigation() {
         <span aria-hidden="true" className="app-icon app-icon-power" />
       </Tabbar.Item>
       <Tabbar.Item
+        text="Замена MUI"
+        selected={pathname === '/replacement-mui'}
+        aria-current={pathname === '/replacement-mui' ? 'page' : undefined}
+        onClick={() => void navigate('/replacement-mui')}
+      >
+        <span aria-hidden="true" className="app-icon app-icon-power" />
+      </Tabbar.Item>
+      <Tabbar.Item
         text="Подсчет"
         selected={pathname === '/count'}
         aria-current={pathname === '/count' ? 'page' : undefined}
