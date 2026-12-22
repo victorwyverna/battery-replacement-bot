@@ -28,6 +28,9 @@ vi.mock('qr-scanner', () => ({
 }));
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }));
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }));
+vi.mock('../../shared/lib/image-ocr', () => ({
+  recognizeImageText: vi.fn(async () => 'Номер: YX 123 T'),
+}));
 beforeEach(() => {
   // Keep fetch primitives in the same DOM realm as the router's abort signals.
   vi.stubGlobal('Request', window.Request);
@@ -43,7 +46,11 @@ beforeEach(() => {
     },
   };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 function open(path = '/') {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(<RouterProvider router={router} />);
@@ -163,6 +170,101 @@ it('scans, validates, removes and sends replacements', async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: 'Удалить пару 1' }));
   expect(screen.getByText('Добавленные пары появятся здесь')).toBeTruthy();
+});
+it('records manual and scanned bikes, preserves the list, and sends the remaining numbers', async () => {
+  const router = open('/bikes');
+  const bike = screen.getByRole<HTMLInputElement>('textbox', {
+    name: 'Номер байка',
+  });
+  const add = screen.getByRole('button', { name: 'Добавить байк' });
+  const finish = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Завершить запись',
+  });
+  expect(finish.disabled).toBe(true);
+  expect(screen.getByText('Добавленные байки появятся тут')).toBeTruthy();
+
+  fireEvent.change(bike, { target: { value: 'bad' } });
+  fireEvent.click(add);
+  expect(screen.getByRole('alert').textContent).toMatch(/Формат номера байка/);
+  fireEvent.change(bike, { target: { value: 'ab456c' } });
+  fireEvent.click(add);
+  expect(screen.getByLabelText('Байков в списке: 1')).toBeTruthy();
+  expect(screen.queryByText('Добавленные байки появятся тут')).toBeNull();
+
+  const stop = vi.fn();
+  const stream = Object.assign(new MediaStream(), {
+    getTracks: () => [{ stop }],
+  });
+  const getUserMedia = vi.fn(async () => stream);
+  vi.stubGlobal(
+    'navigator',
+    Object.create(window.navigator, {
+      mediaDevices: { value: { getUserMedia } },
+    }),
+  );
+  const video = screen.getByLabelText<HTMLVideoElement>(
+    'Камера для номера байка',
+  );
+  vi.spyOn(video, 'play').mockResolvedValue(undefined);
+  Object.defineProperties(video, {
+    videoWidth: { value: 640 },
+    videoHeight: { value: 480 },
+  });
+  const drawImage = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    drawImage,
+  } as unknown as CanvasRenderingContext2D);
+  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
+  const takePhoto = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Сделать снимок',
+  });
+  expect(takePhoto.disabled).toBe(true);
+  await waitFor(() => expect(takePhoto.disabled).toBe(false));
+  expect(getUserMedia).toHaveBeenCalledWith({
+    audio: false,
+    video: { facingMode: { ideal: 'environment' } },
+  });
+  expect(video.srcObject).toBe(stream);
+  fireEvent.click(takePhoto);
+  expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
+  expect(stop).toHaveBeenCalledOnce();
+  await waitFor(() => expect(bike.value).toBe('YX123T'));
+  fireEvent.click(screen.getByRole('button', { name: 'Добавить байк' }));
+  expect(screen.getByLabelText('Байков в списке: 2')).toBeTruthy();
+
+  await act(async () => {
+    await router.navigate('/count');
+    await router.navigate('/bikes');
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Удалить байк AB456C' }));
+  expect(screen.getByLabelText('Байков в списке: 1')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить запись' }));
+  expect(window.Telegram?.WebApp?.sendData).toHaveBeenCalledWith(
+    JSON.stringify({ type: 'bikes-summary', bikes: ['YX123T'] }),
+  );
+});
+it('releases the bike camera if permission resolves after leaving the page', async () => {
+  const router = open('/bikes');
+  const stop = vi.fn();
+  let grantCamera!: (stream: {
+    getTracks: () => { stop: typeof stop }[];
+  }) => void;
+  const permission = new Promise<typeof stream>((resolve) => {
+    grantCamera = resolve;
+  });
+  const stream = { getTracks: () => [{ stop }] };
+  vi.stubGlobal(
+    'navigator',
+    Object.create(window.navigator, {
+      mediaDevices: { value: { getUserMedia: () => permission } },
+    }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
+  await act(async () => {
+    await router.navigate('/count');
+  });
+  await act(async () => grantCamera(stream));
+  expect(stop).toHaveBeenCalledOnce();
 });
 it.each([
   ['/replacement', 'Замена'],

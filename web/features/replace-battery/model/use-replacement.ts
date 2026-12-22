@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
+import {
+  bikeNumberFormatError,
+  bikeNumberPattern,
+} from '../../../../shared/bike-number';
 import { useSession } from '../../../entities/session';
 import { sendTelegramData } from '../../../shared/lib/telegram';
 import { useQrScanner } from '../../../shared/lib/qr-scanner';
 
 export const maxPairs = 30;
 const maxTelegramDataBytes = 4096;
-const bikeNumberPattern = /^[A-Z]{2}[0-9]{3}[A-Z]$/;
 
 export function useReplacement() {
   const { pairs, setPairs, battery, setBattery, bike, setBike } = useSession();
@@ -25,9 +28,7 @@ export function useReplacement() {
     if (!newBattery) return;
     if (!bikeNumberPattern.test(newBike)) {
       setBikeFormatError(true);
-      setFormError(
-        'Формат номера байка: YX341T (две заглавные латинские буквы, три цифры, заглавная буква).',
-      );
+      setFormError(bikeNumberFormatError);
       return;
     }
     if (pairs.length >= maxPairs) {
