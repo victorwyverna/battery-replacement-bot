@@ -249,12 +249,21 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
   expect(stop).toHaveBeenCalledOnce();
   expect(screen.getByRole('status').textContent).toBe('Распознаём номер…');
   await waitFor(() => expect(bike.value).toBe('XB066E'));
-  expect(ocr.recognize).toHaveBeenNthCalledWith(
+  const [fullFrame] = ocr.recognize.mock.calls[0];
+  const [center] = ocr.recognize.mock.calls[1];
+  expect(center).not.toBe(fullFrame);
+  expect(center).toMatchObject({ width: 384, height: 288 });
+  expect(drawImage).toHaveBeenNthCalledWith(
     2,
-    expect.any(HTMLCanvasElement),
-    {
-      rectangle: { left: 128, top: 120, width: 384, height: 288 },
-    },
+    fullFrame,
+    128,
+    120,
+    384,
+    288,
+    0,
+    0,
+    384,
+    288,
   );
   expect(ocr.terminate).toHaveBeenCalledOnce();
 
