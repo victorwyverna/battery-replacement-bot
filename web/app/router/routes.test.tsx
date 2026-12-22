@@ -16,6 +16,10 @@ const camera = vi.hoisted(() => ({
   destroy: vi.fn(),
   decode: undefined as undefined | ((result: { data: string }) => void),
 }));
+const ocr = vi.hoisted(() => ({
+  recognize: vi.fn(),
+  terminate: vi.fn(async () => {}),
+}));
 vi.mock('qr-scanner', () => ({
   default: class {
     constructor(_video: unknown, decode: typeof camera.decode) {
@@ -28,14 +32,22 @@ vi.mock('qr-scanner', () => ({
 }));
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => null }));
 vi.mock('@vercel/speed-insights/react', () => ({ SpeedInsights: () => null }));
-vi.mock('../../shared/lib/image-ocr', () => ({
-  recognizeImageText: vi.fn(async () => 'Номер: YX 123 T'),
+vi.mock('tesseract.js', () => ({
+  OEM: { LSTM_ONLY: 1 },
+  PSM: { SPARSE_TEXT: '11' },
+  createWorker: async () => ({
+    recognize: ocr.recognize,
+    setParameters: vi.fn(async () => {}),
+    terminate: ocr.terminate,
+  }),
 }));
 beforeEach(() => {
   // Keep fetch primitives in the same DOM realm as the router's abort signals.
   vi.stubGlobal('Request', window.Request);
   vi.stubGlobal('Response', window.Response);
   camera.destroy.mockClear();
+  ocr.recognize.mockReset();
+  ocr.terminate.mockClear();
   window.Telegram = {
     WebApp: {
       ready: vi.fn(),
@@ -225,10 +237,44 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
     video: { facingMode: { ideal: 'environment' } },
   });
   expect(video.srcObject).toBe(stream);
+  ocr.recognize
+    .mockResolvedValueOnce({ data: { text: 'XBO\n\n66EE' } })
+    .mockResolvedValueOnce({ data: { text: 'XBO\n\n66E' } });
   fireEvent.click(takePhoto);
   expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
   expect(stop).toHaveBeenCalledOnce();
-  await waitFor(() => expect(bike.value).toBe('YX123T'));
+  expect(screen.getByRole('status').textContent).toBe('Распознаём номер…');
+  await waitFor(() => expect(bike.value).toBe('XB066E'));
+  expect(ocr.recognize).toHaveBeenNthCalledWith(
+    2,
+    expect.any(HTMLCanvasElement),
+    {
+      rectangle: { left: 128, top: 120, width: 384, height: 288 },
+    },
+  );
+  expect(ocr.terminate).toHaveBeenCalledOnce();
+
+  let finishCanceledScan!: (result: { data: { text: string } }) => void;
+  ocr.recognize.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishCanceledScan = resolve;
+    }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Сканировать' }));
+  const retryPhoto = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Сделать снимок',
+  });
+  await waitFor(() => expect(retryPhoto.disabled).toBe(false));
+  fireEvent.click(retryPhoto);
+  await waitFor(() => expect(ocr.recognize).toHaveBeenCalledTimes(3));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Отменить распознавание' }),
+  );
+  await waitFor(() => expect(ocr.terminate).toHaveBeenCalledTimes(2));
+  await act(async () => finishCanceledScan({ data: { text: 'AB123C' } }));
+  expect(screen.queryByRole('status')).toBeNull();
+  expect(bike.value).toBe('XB066E');
+
   fireEvent.click(screen.getByRole('button', { name: 'Добавить байк' }));
   expect(screen.getByLabelText('Байков в списке: 2')).toBeTruthy();
 
@@ -240,7 +286,7 @@ it('records manual and scanned bikes, preserves the list, and sends the remainin
   expect(screen.getByLabelText('Байков в списке: 1')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Завершить запись' }));
   expect(window.Telegram?.WebApp?.sendData).toHaveBeenCalledWith(
-    JSON.stringify({ type: 'bikes-summary', bikes: ['YX123T'] }),
+    JSON.stringify({ type: 'bikes-summary', bikes: ['XB066E'] }),
   );
 });
 it('releases the bike camera if permission resolves after leaving the page', async () => {

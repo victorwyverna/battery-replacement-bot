@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Chip,
+  CircularProgress,
   IconButton,
   List,
   ListItem,
@@ -20,6 +21,7 @@ export function BikeRecording() {
       state,
       cameraOpen,
       video,
+      photo,
       reader,
       startScan,
       stopScan,
@@ -36,6 +38,7 @@ export function BikeRecording() {
     removeBike,
     finish,
   } = useBikeRecording();
+  const processing = state === 'processing';
 
   return (
     <BatteryPageLayout
@@ -95,56 +98,89 @@ export function BikeRecording() {
           />
           <div
             ref={reader}
-            className={cameraOpen ? 'reader visible' : 'reader'}
-            hidden={!cameraOpen}
+            className={scanning ? 'reader visible' : 'reader'}
+            hidden={!scanning}
           >
             <video
               ref={video}
               className="qr-video"
               aria-label="Камера для номера байка"
-              style={{ objectFit: 'contain' }}
+              style={{
+                objectFit: 'contain',
+                display: cameraOpen ? 'block' : 'none',
+              }}
               muted
               playsInline
             />
-          </div>
-          <div className="actions">
-            <Button
-              type="button"
-              variant="outlined"
-              disabled={state === 'processing'}
-              onClick={() => (cameraOpen ? stopScan() : void startScan())}
-            >
-              {cameraOpen ? 'Остановить' : 'Сканировать'}
-            </Button>
-            {cameraOpen ? (
-              <Button
-                type="button"
-                variant="contained"
-                disableElevation
-                disabled={state !== 'preview'}
-                onClick={() => void takePhoto()}
+            <canvas
+              ref={photo}
+              className="qr-video"
+              aria-hidden="true"
+              style={{
+                objectFit: 'contain',
+                display: processing ? 'block' : 'none',
+              }}
+            />
+            {processing && (
+              <Stack
+                role="status"
+                spacing={1.5}
+                sx={{
+                  position: 'absolute',
+                  inset: 0,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  bgcolor: 'rgba(0, 0, 0, 0.62)',
+                  color: '#fff',
+                }}
               >
-                Сделать снимок
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                variant="contained"
-                disableElevation
-                disabled={!bikeDraft.trim() || scanning}
-              >
-                Добавить байк
-              </Button>
+                <CircularProgress
+                  color="inherit"
+                  size={28}
+                  aria-hidden="true"
+                />
+                <Typography variant="body2">Распознаём номер…</Typography>
+              </Stack>
             )}
           </div>
+          {processing ? (
+            <Button type="button" variant="outlined" onClick={stopScan}>
+              Отменить распознавание
+            </Button>
+          ) : (
+            <div className="actions">
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={() => (cameraOpen ? stopScan() : void startScan())}
+              >
+                {cameraOpen ? 'Остановить' : 'Сканировать'}
+              </Button>
+              {cameraOpen ? (
+                <Button
+                  type="button"
+                  variant="contained"
+                  disableElevation
+                  disabled={state !== 'preview'}
+                  onClick={() => void takePhoto()}
+                >
+                  Сделать снимок
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disableElevation
+                  disabled={!bikeDraft.trim() || scanning}
+                >
+                  Добавить байк
+                </Button>
+              )}
+            </div>
+          )}
           {state === 'opening' && (
             <Typography role="status" variant="body2">
               Открываем камеру…
-            </Typography>
-          )}
-          {state === 'processing' && (
-            <Typography role="status" variant="body2">
-              Распознаём номер с фото…
             </Typography>
           )}
           {error && <Alert severity="error">{error}</Alert>}
